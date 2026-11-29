@@ -42,6 +42,15 @@
     "web": {
       "favicon": "./assets/images/favicon.png"
     },
+    "updates": {
+      "url": "https://u.expo.dev/7cf03a31-fd7a-484c-8e03-7bd754ffd190",
+      "enabled": true,
+      "fallbackToCacheTimeout": 0,
+      "checkAutomatically": "ON_LOAD"
+    },
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
     "extra": {
       "eas": {
         "projectId": "7cf03a31-fd7a-484c-8e03-7bd754ffd190"
