@@ -59,6 +59,38 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // ── Register a community member (auto-login on success) ─────────────────────
+  const registerMember = async ({ name, email, phone, password }) => {
+    try {
+      const response = await fetch(`${API_URL}/auth/register-member`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, phone, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Registration failed');
+      }
+
+      // Server returns a token + user on success → auto login
+      if (data.token && data.user) {
+        const { token: newToken, user: userData } = data;
+        setToken(newToken);
+        setUser(userData);
+        await SecureStore.setItemAsync('token', newToken);
+        await AsyncStorage.setItem('user', JSON.stringify(userData));
+        return { success: true, autoLogin: true };
+      }
+
+      return { success: true, autoLogin: false };
+    } catch (error) {
+      console.error('Member registration error:', error);
+      return { success: false, error: error.message };
+    }
+  };
+
   const register = async (userData) => {
     try {
       const formData = new FormData();
@@ -124,6 +156,7 @@ export const AuthProvider = ({ children }) => {
     loading,
     login,
     register,
+    registerMember,
     logout,
     updateUser,
     isAuthenticated: !!token,
