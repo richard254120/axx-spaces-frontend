@@ -170,6 +170,7 @@ export default function RegisterPropertyPage() {
   const { login: authLogin, token } = useContext(AuthContext);
   const [step, setStep] = useState(0);
   const [submitted, setSubmitted] = useState(false);
+  const [registeredListingId, setRegisteredListingId] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
@@ -347,6 +348,7 @@ export default function RegisterPropertyPage() {
       console.log("Submitting property with", newImages.length, "images,", newVideos.length, "videos");
       const result = await registerAccommodationProperty(fd, token);
       console.log("Submission successful:", result);
+      setRegisteredListingId(result?.accommodation?.listingId || "");
       setSubmitted(true);
     } catch (err) {
       console.error("Submission error:", err);
@@ -365,6 +367,12 @@ export default function RegisterPropertyPage() {
           <p style={{ color: "#6b7280", lineHeight: 1.7, marginBottom: "20px", fontSize: "14px" }}>
             <strong>{form.name}</strong> has been submitted for review. Our team will verify within 24 hours.
           </p>
+          {registeredListingId && (
+            <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "14px 16px", marginBottom: "20px", textAlign: "left" }}>
+              <div style={{ fontSize: "11px", fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "4px" }}>Public Listing ID</div>
+              <div style={{ fontSize: "15px", fontWeight: 800, color: "#0f172a", fontFamily: "monospace" }}>{registeredListingId}</div>
+            </div>
+          )}
           <div style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: "12px", padding: "16px", marginBottom: "20px", textAlign: "left" }}>
             <div style={{ fontSize: "13px", fontWeight: 800, color: "#92400e", marginBottom: "8px" }}> Next Steps</div>
             <div style={{ fontSize: "12px", color: "#b45309" }}>• Review within 24 hours<br />• Listing goes live after approval</div>

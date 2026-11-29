@@ -221,6 +221,8 @@ export default function AccommodationLogin({ defaultTab }) {
         email: data.user.email,
         role: data.user.role,
         phone: data.user.phone,
+        axxUserId: data.user.axxUserId,
+        agentListingId: data.user.agentListingId,
       });
 
       setSuccess("Welcome back! Entering your host dashboard...");
@@ -299,6 +301,8 @@ export default function AccommodationLogin({ defaultTab }) {
           email: data.user.email,
           role: data.user.role,
           phone: data.user.phone,
+          axxUserId: data.user.axxUserId,
+          agentListingId: data.user.agentListingId,
         });
 
         setSuccess("Host account created successfully! Opening your dashboard...");
@@ -379,6 +383,12 @@ export default function AccommodationLogin({ defaultTab }) {
           {alreadyLoggedIn && (
             <div className="acc-logged-in-banner">
               <span>Signed in as <strong>{currentUser?.name || currentUser?.email || "Host"}</strong></span>
+              {currentUser?.axxUserId && (
+                <span>AxxSpace ID: {currentUser.axxUserId}</span>
+              )}
+              {currentUser?.agentListingId && (
+                <span>Agent Listing ID: {currentUser.agentListingId}</span>
+              )}
               <button
                 type="button"
                 className="acc-logged-in-btn"

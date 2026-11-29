@@ -176,6 +176,9 @@ const AdminVerification = () => {
                     <div style={styles.userInfo}>
                       <div style={styles.userName}>{verification.user?.name || 'Unknown User'}</div>
                       <div style={styles.userEmail}>{verification.user?.email || 'No email provided'}</div>
+                      {verification.user?.axxUserId && (
+                        <div style={styles.userEmail}>User ID: {verification.user.axxUserId}</div>
+                      )}
                     </div>
                     <div style={{ ...styles.levelBadge, background: `${getLevelColor(verification.verificationLevel)}18`, color: getLevelColor(verification.verificationLevel), borderColor: `${getLevelColor(verification.verificationLevel)}35` }}>
                       Lvl {verification.verificationLevel}
@@ -222,6 +225,12 @@ const AdminVerification = () => {
                   <span style={styles.detailLabel}>Email Address:</span>
                   <span style={styles.detailValue}>{selectedVerification.user?.email || 'N/A'}</span>
                 </div>
+                {selectedVerification.user?.axxUserId && (
+                  <div style={styles.detailItem}>
+                    <span style={styles.detailLabel}>AxxSpace User ID:</span>
+                    <span style={styles.detailValue}>{selectedVerification.user.axxUserId}</span>
+                  </div>
+                )}
                 <div style={styles.detailItem}>
                   <span style={styles.detailLabel}>Phone Number:</span>
                   <span style={styles.detailValue}>{selectedVerification.user?.phone || 'N/A'}</span>

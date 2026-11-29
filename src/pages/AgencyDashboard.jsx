@@ -178,6 +178,7 @@ export default function AgencyDashboard() {
   const chatUnread = useChatUnread();
 
   const [agents, setAgents] = useState([]);
+  const [fetchedAgencyListingId, setFetchedAgencyListingId] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showInviteModal, setShowInviteModal] = useState(false);
@@ -204,7 +205,12 @@ export default function AgencyDashboard() {
       }
 
       const res = await API.get(`/agencies/${agencyId}/agents`);
-      setAgents(res.data || []);
+      const payload = res.data;
+      setAgents(Array.isArray(payload) ? payload : payload?.agents || []);
+      const responseAgencyListingId = Array.isArray(payload)
+        ? ""
+        : payload?.agency?.listingId || payload?.listingId || "";
+      if (responseAgencyListingId) setFetchedAgencyListingId(responseAgencyListingId);
     } catch (err) {
       console.error("Failed to load agents:", err);
       setError("Failed to load agents");
@@ -244,6 +250,7 @@ export default function AgencyDashboard() {
       });
 
       if (res.data.success) {
+        if (res.data.agency?.listingId) setFetchedAgencyListingId(res.data.agency.listingId);
         alert("Agent added to agency successfully");
         setShowInviteModal(false);
         setInviteEmail("");
@@ -280,6 +287,10 @@ export default function AgencyDashboard() {
 
   const verifiedCount = agents.filter(a => a.agentProfile?.verificationStatus === "verified").length;
   const pendingCount = agents.filter(a => a.agentProfile?.verificationStatus === "pending").length;
+  const agencyListingId = fetchedAgencyListingId
+    || user?.agencyListingId
+    || user?.agency?.listingId
+    || user?.agentProfile?.agencyListingId;
 
   return (
     <div style={s.root}>
@@ -288,6 +299,9 @@ export default function AgencyDashboard() {
           <div>
             <h1 style={s.title}>Agency Dashboard</h1>
             <p style={s.subtitle}>Manage your agency's agents and track their performance</p>
+            {agencyListingId && (
+              <p style={{ ...s.subtitle, fontWeight: 700 }}>Agency Listing ID: {agencyListingId}</p>
+            )}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <button
@@ -351,6 +365,16 @@ export default function AgencyDashboard() {
                     <tr key={agent._id} style={s.tr}>
                       <td style={s.td}>
                         <div style={{ fontWeight: 600 }}>{agent.name}</div>
+                        {agent.axxUserId && (
+                          <div style={{ fontSize: "11px", color: "#6b7280", marginTop: "4px" }}>
+                            AxxSpace ID: {agent.axxUserId}
+                          </div>
+                        )}
+                        {agent.agentListingId && (
+                          <div style={{ fontSize: "11px", color: "#6b7280", marginTop: "2px" }}>
+                            Agent ID: {agent.agentListingId}
+                          </div>
+                        )}
                       </td>
                       <td style={s.td}>{agent.email}</td>
                       <td style={s.td}>{agent.agentProfile?.phone || "N/A"}</td>

@@ -257,7 +257,11 @@ export default function AxxGoManage() {
           <div>
             <div style={{ fontSize: "14px", fontWeight: "700", color: "#f8fafc" }}>{listing.title}</div>
             <div style={{ fontSize: "12px", color: "#94a3b8" }}>
-              Category: {listing.category} • Views: {listing.views || 0}
+              {[
+                `Category: ${listing.category}`,
+                listing.listingId && `Listing ID: ${listing.listingId}`,
+                `Views: ${listing.views || 0}`,
+              ].filter(Boolean).join(" • ")}
             </div>
           </div>
           <Link

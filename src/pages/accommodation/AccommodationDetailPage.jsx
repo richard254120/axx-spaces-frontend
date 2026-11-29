@@ -314,6 +314,7 @@ export default function AccommodationDetailPage() {
       email: owner?.email || property?.ownerEmail || "hospitality@axxspace.com",
       whatsapp: (owner?.phone || property?.ownerPhone || "254700000000").replace(/\D/g, ""),
       badges: owner?.verificationBadges || [],
+      axxUserId: owner?.axxUserId,
     };
   }, [property]);
 
@@ -503,6 +504,9 @@ export default function AccommodationDetailPage() {
             <span className="lux-category-badge">{property.category || property.type || "Luxury Stay"}</span>
             {property.tag && <span className="lux-tag-badge">{property.tag}</span>}
             {property.isFeatured && <span className="lux-featured-badge">★ Featured Stay</span>}
+            {property.listingId && (
+              <span className="lux-listing-id-badge">Listing ID: {property.listingId}</span>
+            )}
           </div>
 
           <h1 className="lux-title">{property.name}</h1>
@@ -684,6 +688,9 @@ export default function AccommodationDetailPage() {
                     <p className="lux-host-subtitle">
                       Verified Host · Fast Responder · AxxSpace Partner
                     </p>
+                    {host.axxUserId && (
+                      <p className="lux-host-public-id">Host ID: {host.axxUserId}</p>
+                    )}
                   </div>
                 </div>
 
@@ -1104,6 +1111,16 @@ export default function AccommodationDetailPage() {
               {property.assignedAgent && (
                 <div style={{ marginTop: "24px" }}>
                   <AgentCard agent={property.assignedAgent} />
+                  {(property.assignedAgent.axxUserId || property.assignedAgent.agentListingId) && (
+                    <div style={{ display: "flex", flexDirection: "column", gap: "4px", marginTop: "10px", color: "#64748b", fontFamily: "monospace", fontSize: "11px", fontWeight: 700 }}>
+                      {property.assignedAgent.axxUserId && (
+                        <span>Agent ID: {property.assignedAgent.axxUserId}</span>
+                      )}
+                      {property.assignedAgent.agentListingId && (
+                        <span>Agent Listing ID: {property.assignedAgent.agentListingId}</span>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -1527,6 +1544,16 @@ const luxStyles = `
     padding: 4px 10px;
     border-radius: 999px;
   }
+  .lux-listing-id-badge {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
 
   .lux-title {
     font-size: clamp(24px, 3.5vw, 36px);
@@ -1826,6 +1853,13 @@ const luxStyles = `
     font-size: 12px;
     color: #64748b;
     margin: 0;
+  }
+  .lux-host-public-id {
+    margin: 4px 0 0;
+    color: #64748b;
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: 700;
   }
   .lux-host-badges {
     display: flex;

@@ -26,6 +26,8 @@ export function setAccommodationSession(token, user) {
       phone: user.phone,
       role: user.role || "host",
       profileImage: user.profileImage || "",
+      axxUserId: user.axxUserId,
+      agentListingId: user.agentListingId,
     };
     localStorage.setItem(USER_KEY, JSON.stringify(sessionUser));
     localStorage.setItem("user", JSON.stringify(sessionUser));

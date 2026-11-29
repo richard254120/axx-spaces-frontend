@@ -169,6 +169,7 @@ function QuickSalesComposer({ onClose, onItemCreated }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [createdMaterial, setCreatedMaterial] = useState(null);
   const [dragging, setDragging] = useState(false);
 
   const canPublish = canPublishQuickSales(user);
@@ -324,6 +325,7 @@ function QuickSalesComposer({ onClose, onItemCreated }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "We could not publish your item. Please try again.");
 
+      setCreatedMaterial(data.material || null);
       setSuccess(true);
       if (onItemCreated && data.material) onItemCreated(data.material);
     } catch (err) {
@@ -480,6 +482,9 @@ function QuickSalesComposer({ onClose, onItemCreated }) {
                   </p>
                   <p className="qsp-preview-seller">
                     Sold by {form.sellerName.trim() || user?.name || "you"}
+                    {user?.axxUserId && (
+                      <span style={{ color: "#64748b", fontWeight: 600 }}>{` · AxxSpace ID: ${user.axxUserId}`}</span>
+                    )}
                   </p>
                 </div>
               </article>
@@ -534,6 +539,9 @@ function QuickSalesComposer({ onClose, onItemCreated }) {
                 {gateKind === "role" && (
                   <div className="qsp-account-chip">
                     Signed in as <strong>{user?.name || user?.email || "your account"}</strong>
+                    {user?.axxUserId && (
+                      <span className="qsp-role-tag">AxxSpace ID: {user.axxUserId}</span>
+                    )}
                     <span className="qsp-role-tag">{user?.role || "guest"}</span>
                   </div>
                 )}
@@ -574,6 +582,11 @@ function QuickSalesComposer({ onClose, onItemCreated }) {
                   {form.title.trim()} is now visible on QuickSales. Buyers can reach you on{" "}
                   {form.sellerPhone.trim() || "your phone number"}.
                 </p>
+                {createdMaterial?.listingId && (
+                  <p style={{ color: "#475569", fontSize: "13px", fontWeight: 700, margin: "12px 0 0" }}>
+                    Listing ID: <strong style={{ fontFamily: "monospace" }}>{createdMaterial.listingId}</strong>
+                  </p>
+                )}
                 <button type="button" className="qsp-btn qsp-btn-primary" onClick={onClose}>
                   Back to QuickSales
                 </button>

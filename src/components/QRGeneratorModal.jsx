@@ -196,6 +196,13 @@ export default function QRGeneratorModal({ isOpen, onClose, property }) {
     qCtx.fillStyle = "#64748b";
     qCtx.font = "600 12px 'Inter', system-ui, sans-serif";
     qCtx.fillText("Scan to view availability and property details", dlQrCanvas.width / 2, 386);
+    if (property?.listingId) {
+      const listingLabel = `Listing ID: ${property.listingId}`;
+      qCtx.font = "700 11px 'Inter', system-ui, sans-serif";
+      fitFontSize(qCtx, listingLabel, 320, 11, "700");
+      qCtx.fillStyle = NAVY;
+      qCtx.fillText(listingLabel, dlQrCanvas.width / 2, 410);
+    }
 
     // ── High-res poster (rendered at 2× for print) ──
     const logoImg = new Image();
@@ -287,7 +294,11 @@ export default function QRGeneratorModal({ isOpen, onClose, property }) {
     const price = property?.price
       ? `KSh ${Number(property.price).toLocaleString()} / month`
       : "";
-    const meta = [location, price].filter(Boolean).join("   ·   ");
+    const meta = [
+      property?.listingId && `Listing ID: ${property.listingId}`,
+      location,
+      price,
+    ].filter(Boolean).join("   ·   ");
 
     ctx.fillStyle = "#f5f8fc";
     ctx.fillRect(0, 402, POSTER_W, 60);
@@ -497,7 +508,9 @@ export default function QRGeneratorModal({ isOpen, onClose, property }) {
         <div style={styles.header}>
           <div>
             <h2 style={styles.title}> Poster & QR Generator</h2>
-            <p style={styles.subtitle}>{property.title}</p>
+            <p style={styles.subtitle}>
+              {[property.title, property.listingId && `Listing ID: ${property.listingId}`].filter(Boolean).join(" · ")}
+            </p>
           </div>
           <button style={styles.closeBtn} onClick={onClose}>&times;</button>
         </div>

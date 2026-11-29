@@ -686,7 +686,14 @@ export default function AdminDashboard() {
 
           <div style={styles.adminUserPill} className="admin-user-pill">
             <span style={styles.userRoleBadge}>ADMIN</span>
-            <span style={styles.userEmail}>{user?.name || user?.email?.split("@")[0] || "Admin"}</span>
+            <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+              <span style={styles.userEmail}>{user?.name || user?.email?.split("@")[0] || "Admin"}</span>
+              {user?.axxUserId && (
+                <span style={{ ...styles.userEmail, fontSize: "10px", color: "#94a3b8" }}>
+                  User ID: {user.axxUserId}
+                </span>
+              )}
+            </div>
           </div>
 
           <button onClick={() => navigate("/")} style={styles.exitBtn} title="View public site" className="admin-control-btn">
@@ -987,6 +994,9 @@ export default function AdminDashboard() {
                           )}
                           <div>
                             <div style={styles.propTitle}>{item.title}</div>
+                            {item.listingId && (
+                              <div style={styles.propLoc}>Listing ID: {item.listingId}</div>
+                            )}
                             <div style={{ ...styles.propLoc, display: "flex", alignItems: "center", gap: "4px" }}>
                               <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                               <span>{item.location || `${item.area}, ${item.county}`}</span>
@@ -1068,6 +1078,15 @@ export default function AdminDashboard() {
                       <td style={styles.td}>
                         <div style={styles.ownerName}>{item.owner?.name || "Member"}</div>
                         <div style={styles.ownerContact}>{item.owner?.phone}</div>
+                        {item.owner?.axxUserId && (
+                          <div style={styles.ownerContact}>User ID: {item.owner.axxUserId}</div>
+                        )}
+                        {item.assignedAgent?.axxUserId && (
+                          <div style={styles.ownerContact}>Assigned agent user ID: {item.assignedAgent.axxUserId}</div>
+                        )}
+                        {item.assignedAgent?.agentListingId && (
+                          <div style={styles.ownerContact}>Assigned agent ID: {item.assignedAgent.agentListingId}</div>
+                        )}
                       </td>
                       <td style={styles.td}>
                         <span style={styles.priceBadge}>{item.price?.toLocaleString()}</span>
@@ -1162,7 +1181,7 @@ export default function AdminDashboard() {
                               <option value="">Assign Agent</option>
                               {agents.filter(a => a.agentProfile?.verified).map(agent => (
                                 <option key={agent._id} value={agent._id}>
-                                  {agent.name} ({agent.agentProfile?.county})
+                                  {agent.name} ({agent.agentProfile?.county}){agent.axxUserId ? ` · ${agent.axxUserId}` : ""}{agent.agentListingId ? ` · ${agent.agentListingId}` : ""}
                                 </option>
                               ))}
                             </select>
@@ -1198,11 +1217,17 @@ export default function AdminDashboard() {
                   <tr key={item._id} style={styles.tr}>
                     <td style={styles.td}>
                       <div style={styles.propTitle}>{item.title}</div>
+                      {item.listingId && (
+                        <div style={styles.propLoc}>Listing ID: {item.listingId}</div>
+                      )}
                       <div style={styles.propLoc}> {item.category}</div>
                     </td>
                     <td style={styles.td}>
                       <div style={styles.ownerName}>{item.seller?.name}</div>
                       <div style={styles.ownerContact}>{item.seller?.phone}</div>
+                      {item.seller?.axxUserId && (
+                        <div style={styles.ownerContact}>User ID: {item.seller.axxUserId}</div>
+                      )}
                     </td>
                     <td style={styles.td}>
                       <span style={styles.priceBadge}>{item.price.toLocaleString()}</span>
@@ -1247,11 +1272,17 @@ export default function AdminDashboard() {
                   <tr key={item._id} style={styles.tr}>
                     <td style={styles.td}>
                       <div style={styles.propTitle}>{item.name}</div>
+                      {item.listingId && (
+                        <div style={styles.propLoc}>Listing ID: {item.listingId}</div>
+                      )}
                       <div style={styles.propLoc}> {item.category}</div>
                     </td>
                     <td style={styles.td}>
                       <div style={styles.ownerName}>{item.owner?.name}</div>
                       <div style={styles.ownerContact}>{item.owner?.phone}</div>
+                      {item.owner?.axxUserId && (
+                        <div style={styles.ownerContact}>User ID: {item.owner.axxUserId}</div>
+                      )}
                     </td>
                     <td style={styles.td}>
                       <span style={styles.priceBadge}>{item.price.toLocaleString()}</span>
@@ -1301,6 +1332,9 @@ export default function AdminDashboard() {
                     <td style={styles.td}>
                       <div style={styles.ownerName}>{item.seller?.name}</div>
                       <div style={styles.ownerContact}>{item.seller?.phone}</div>
+                      {item.seller?.axxUserId && (
+                        <div style={styles.ownerContact}>User ID: {item.seller.axxUserId}</div>
+                      )}
                     </td>
                     <td style={styles.td}>
                       <span style={styles.roleBadge}>KRA: {item.kraPin}</span>
@@ -1518,6 +1552,9 @@ export default function AdminDashboard() {
                   <tr key={business._id} style={styles.tr}>
                     <td style={styles.td}>
                       <div style={styles.propTitle}>{business.name}</div>
+                      {business.listingId && (
+                        <div style={styles.propLoc}>Listing ID: {business.listingId}</div>
+                      )}
                       <div style={styles.propLoc}>{business.description?.substring(0, 50)}...</div>
                     </td>
                     <td style={styles.td}>
@@ -1539,6 +1576,9 @@ export default function AdminDashboard() {
                     <td style={styles.td}>
                       <div style={styles.propTitle}>{business.owner?.name}</div>
                       <div style={styles.propLoc}>{business.owner?.email}</div>
+                      {business.owner?.axxUserId && (
+                        <div style={styles.propLoc}>User ID: {business.owner.axxUserId}</div>
+                      )}
                     </td>
                     <td style={styles.td}>
                       <div style={{ fontSize: "12px", color: "#94a3b8" }}>
@@ -1678,6 +1718,12 @@ export default function AdminDashboard() {
                   <tr key={user._id} style={styles.tr}>
                     <td style={styles.td}>
                       <div style={styles.propTitle}>{user.name}</div>
+                      {user.axxUserId && (
+                        <div style={styles.propLoc}>User ID: {user.axxUserId}</div>
+                      )}
+                      {user.agentListingId && (
+                        <div style={styles.propLoc}>Agent ID: {user.agentListingId}</div>
+                      )}
                       {user.profileImage && (
                         <img src={user.profileImage} alt={user.name} style={{ width: "40px", height: "40px", borderRadius: "50%", objectFit: "cover", marginTop: "8px" }} />
                       )}
@@ -1791,6 +1837,9 @@ export default function AdminDashboard() {
                     <tr key={accommodation._id} style={styles.tr}>
                       <td style={styles.td}>
                         <div style={styles.propTitle}>{accommodation.name}</div>
+                        {accommodation.listingId && (
+                          <div style={styles.propLoc}>Listing ID: {accommodation.listingId}</div>
+                        )}
                         <div style={{ fontSize: "13px", color: "#94a3b8", marginTop: "4px" }}>
                           {accommodation.description?.substring(0, 80)}...
                         </div>
@@ -1833,6 +1882,15 @@ export default function AdminDashboard() {
                       <td style={styles.td}>
                         <div style={styles.ownerName}>{accommodation.owner?.name || "Member"}</div>
                         <div style={styles.ownerContact}>{accommodation.owner?.email}</div>
+                        {accommodation.owner?.axxUserId && (
+                          <div style={styles.ownerContact}>User ID: {accommodation.owner.axxUserId}</div>
+                        )}
+                        {accommodation.assignedAgent?.axxUserId && (
+                          <div style={styles.ownerContact}>Assigned agent user ID: {accommodation.assignedAgent.axxUserId}</div>
+                        )}
+                        {accommodation.assignedAgent?.agentListingId && (
+                          <div style={styles.ownerContact}>Assigned agent ID: {accommodation.assignedAgent.agentListingId}</div>
+                        )}
                       </td>
                       <td style={styles.td}>
                         <span style={{
@@ -1922,7 +1980,7 @@ export default function AdminDashboard() {
                               <option value="">Assign Agent</option>
                               {agents.filter(a => a.agentProfile?.verified).map(agent => (
                                 <option key={agent._id} value={agent._id}>
-                                  {agent.name} ({agent.agentProfile?.county})
+                                  {agent.name} ({agent.agentProfile?.county}){agent.axxUserId ? ` · ${agent.axxUserId}` : ""}{agent.agentListingId ? ` · ${agent.agentListingId}` : ""}
                                 </option>
                               ))}
                             </select>
@@ -1984,6 +2042,12 @@ export default function AdminDashboard() {
                     <tr key={agent._id} style={styles.tr}>
                       <td style={styles.td}>
                         <div style={styles.propTitle}>{agent.name}</div>
+                        {agent.axxUserId && (
+                          <div style={styles.propLoc}>User ID: {agent.axxUserId}</div>
+                        )}
+                        {agent.agentListingId && (
+                          <div style={styles.propLoc}>Agent ID: {agent.agentListingId}</div>
+                        )}
                         <div style={{ fontSize: "12px", color: "#94a3b8", marginTop: "4px" }}>
                           {agent.email}
                         </div>
@@ -2106,6 +2170,12 @@ export default function AdminDashboard() {
                         <tr key={agent._id} style={styles.tr}>
                           <td style={styles.td}>
                             <div style={styles.propTitle}>{agent.name}</div>
+                            {agent.axxUserId && (
+                              <div style={styles.propLoc}>User ID: {agent.axxUserId}</div>
+                            )}
+                            {agent.agentListingId && (
+                              <div style={styles.propLoc}>Agent ID: {agent.agentListingId}</div>
+                            )}
                             <div style={{ fontSize: "12px", color: "#94a3b8", marginTop: "4px" }}>
                               {agent.email}
                             </div>
@@ -2185,6 +2255,12 @@ export default function AdminDashboard() {
                       <tr key={agent._id} style={styles.tr}>
                         <td style={styles.td}>
                           <div style={styles.propTitle}>{agent.name}</div>
+                          {agent.axxUserId && (
+                            <div style={styles.propLoc}>User ID: {agent.axxUserId}</div>
+                          )}
+                          {agent.agentListingId && (
+                            <div style={styles.propLoc}>Agent ID: {agent.agentListingId}</div>
+                          )}
                           <div style={{ fontSize: "12px", color: "#94a3b8", marginTop: "4px" }}>
                             {agent.email}
                           </div>

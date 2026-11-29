@@ -1190,6 +1190,11 @@ export default function MemberDashboard() {
                 </span>
               </div>
               <p style={styles.email}>{user?.email}</p>
+              {user?.axxUserId && (
+                <p style={{ ...styles.subtext, color: "#94a3b8", fontWeight: 600 }}>
+                  User ID: {user.axxUserId}
+                </p>
+              )}
               <p style={styles.subtext}>
                 Member Hub · Explore, save, inquire, sell and track every activity in one place
               </p>
@@ -1411,6 +1416,12 @@ export default function MemberDashboard() {
                   <span style={styles.detailLabel}>Email address</span>
                   <span style={styles.detailValue}>{user?.email || "Not set"}</span>
                 </div>
+                {user?.axxUserId && (
+                  <div style={styles.detailRow}>
+                    <span style={styles.detailLabel}>AxxSpace user ID</span>
+                    <span style={styles.detailValue}>{user.axxUserId}</span>
+                  </div>
+                )}
                 <div style={styles.detailRow}>
                   <span style={styles.detailLabel}>Phone number</span>
                   <span style={styles.detailValue}>{user?.phone || "Not set"}</span>
@@ -1551,6 +1562,11 @@ export default function MemberDashboard() {
                             {badge.label}
                           </span>
                         </div>
+                        {item.listingId && (
+                          <p style={{ margin: "4px 0 0 0", color: "#64748b", fontSize: "11.5px" }}>
+                            Listing ID: {item.listingId}
+                          </p>
+                        )}
                         <p style={{ margin: "4px 0 0 0", color: "#94a3b8", fontSize: "13px" }}>
                           KES {Number(item.price || 0).toLocaleString()} · {item.views || 0} views · Posted {formatTimeAgo(item.createdAt)}
                         </p>
@@ -1607,6 +1623,11 @@ export default function MemberDashboard() {
                         <p style={{ margin: "4px 0 0 0", color: "#94a3b8", fontSize: "13px" }}>
                           {item.category} · {item.location?.county}{item.location?.area ? `, ${item.location.area}` : ""} · KES {Number(item.price || 0).toLocaleString()} · {item.views || 0} views
                         </p>
+                        {item.listingId && (
+                          <p style={{ margin: "4px 0 0 0", color: "#64748b", fontSize: "11.5px" }}>
+                            Listing ID: {item.listingId}
+                          </p>
+                        )}
                         <div style={{ display: "flex", gap: "8px", marginTop: "8px", flexWrap: "wrap" }}>
                           <Link to={`/axxjunks/listing/${item._id}`} style={{ ...styles.listingBtn, flex: "0 0 auto", minWidth: "auto", padding: "6px 12px" }}>
                             View listing
@@ -1633,6 +1654,11 @@ export default function MemberDashboard() {
                         </span>
                         <span style={styles.statusBadge(b.status)}>{b.status}</span>
                       </div>
+                      {b.accommodation?.listingId && (
+                        <p style={{ margin: "4px 0 0 0", color: "#64748b", fontSize: "11.5px" }}>
+                          Listing ID: {b.accommodation.listingId}
+                        </p>
+                      )}
                       <p style={{ margin: "4px 0 0 0", color: "#94a3b8", fontSize: "13px" }}>
                         Check-in: {b.checkIn ? new Date(b.checkIn).toLocaleDateString() : "TBD"} &bull; Total: KES {Number(b.totalPrice || 0).toLocaleString()}
                       </p>
@@ -1653,6 +1679,11 @@ export default function MemberDashboard() {
                         </span>
                         <span style={styles.statusBadge("Active")}>Active</span>
                       </div>
+                      {(enq.property?.listingId || enq.rental?.listingId) && (
+                        <p style={{ margin: "4px 0 0 0", color: "#64748b", fontSize: "11.5px" }}>
+                          Listing ID: {enq.property?.listingId || enq.rental?.listingId}
+                        </p>
+                      )}
                       {enq.message && (
                         <p style={{ margin: "4px 0 0 0", color: "#cbd5e1", fontSize: "13px" }}>
                           &ldquo;{enq.message}&rdquo;
@@ -1684,6 +1715,11 @@ export default function MemberDashboard() {
                         <p style={{ margin: "4px 0 0 0", color: "#94a3b8", fontSize: "13px" }}>
                           {item.location?.address || item.county || "Kenya"} &bull; {item.price ? `KES ${Number(item.price).toLocaleString()}` : ""}
                         </p>
+                        {item.listingId && (
+                          <p style={{ margin: "4px 0 0 0", color: "#64748b", fontSize: "11.5px" }}>
+                            Listing ID: {item.listingId}
+                          </p>
+                        )}
                       </div>
                     </div>
                   );
@@ -1785,6 +1821,9 @@ export default function MemberDashboard() {
                             <IconMapPin size={13} color="#94a3b8" />
                             <span>{location}</span>
                           </p>
+                          {item.listingId && (
+                            <p style={{ ...styles.cardLocation, color: "#64748b" }}>Listing ID: {item.listingId}</p>
+                          )}
                           {price && <p style={styles.cardPrice}>{price}</p>}
                         </div>
                         <div style={styles.cardActions}>
@@ -1851,6 +1890,11 @@ export default function MemberDashboard() {
                         <IconBuilding size={18} color="#fbbf24" />
                         <span>{b.accommodation?.title || "Accommodation Stay"}</span>
                       </h4>
+                      {b.accommodation?.listingId && (
+                        <p style={{ margin: "0 0 4px 0", color: "#64748b", fontSize: "11.5px" }}>
+                          Listing ID: {b.accommodation.listingId}
+                        </p>
+                      )}
                       <p style={{ margin: "0 0 4px 0", color: "#cbd5e1", fontSize: "13px" }}>
                         Check-in: {b.checkIn ? new Date(b.checkIn).toLocaleDateString() : "TBD"} &bull; Check-out: {b.checkOut ? new Date(b.checkOut).toLocaleDateString() : "TBD"}
                       </p>
@@ -1926,6 +1970,7 @@ export default function MemberDashboard() {
               <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                 {enquiries.map((enq) => {
                   const title = enq.property?.title || enq.rental?.title || "Property Enquiry";
+                  const listingId = enq.property?.listingId || enq.rental?.listingId;
                   const date = enq.createdAt ? new Date(enq.createdAt).toLocaleDateString() : "";
                   return (
                     <div key={enq._id} style={styles.enquiryCard}>
@@ -1934,6 +1979,11 @@ export default function MemberDashboard() {
                         <p style={{ margin: "0 0 6px 0", color: "#94a3b8", fontSize: "12px" }}>
                           Status: <span style={{ color: "#34d399", fontWeight: 700 }}>Active</span> · Date: {date}
                         </p>
+                        {listingId && (
+                          <p style={{ margin: "0 0 6px 0", color: "#64748b", fontSize: "11.5px" }}>
+                            Listing ID: {listingId}
+                          </p>
+                        )}
                         {enq.message && <p style={{ margin: 0, color: "#cbd5e1", fontSize: "13px" }}>&ldquo;{enq.message}&rdquo;</p>}
                       </div>
                       {enq.property?._id && (
@@ -2107,6 +2157,9 @@ export default function MemberDashboard() {
 
                       <div style={styles.listingBody}>
                         <h3 style={{ ...styles.cardTitle, margin: 0 }}>{m.title}</h3>
+                        {m.listingId && (
+                          <p style={{ ...styles.listingMeta, margin: 0, color: "#64748b" }}>Listing ID: {m.listingId}</p>
+                        )}
                         <p style={{ ...styles.cardPrice, margin: 0 }}>KES {Number(m.price || 0).toLocaleString()}</p>
                         <p style={{ ...styles.listingMeta, margin: 0 }}>
                           {m.category || "Item"}
@@ -2237,6 +2290,9 @@ export default function MemberDashboard() {
 
                       <div style={styles.listingBody}>
                         <h3 style={{ ...styles.cardTitle, margin: 0 }}>{item.title}</h3>
+                        {item.listingId && (
+                          <p style={{ ...styles.listingMeta, margin: 0, color: "#64748b" }}>Listing ID: {item.listingId}</p>
+                        )}
                         <p style={{ ...styles.cardPrice, margin: 0 }}>KES {Number(item.price || 0).toLocaleString()}</p>
                         <p style={{ ...styles.listingMeta, margin: 0 }}>
                           {item.category} · {item.location?.county}{item.location?.area ? `, ${item.location.area}` : ""}
@@ -2327,6 +2383,18 @@ export default function MemberDashboard() {
                   style={{ ...styles.input, opacity: 0.6, cursor: "not-allowed" }}
                 />
               </div>
+
+              {user?.axxUserId && (
+                <div>
+                  <label style={styles.label}>AxxSpace User ID</label>
+                  <input
+                    type="text"
+                    value={user.axxUserId}
+                    disabled
+                    style={{ ...styles.input, opacity: 0.6, cursor: "not-allowed" }}
+                  />
+                </div>
+              )}
 
               <button
                 type="submit"

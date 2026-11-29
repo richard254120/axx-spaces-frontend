@@ -237,7 +237,9 @@ export default function EditPropertyPage() {
             <StatusBadge status={property.status} />
             <h1 style={styles.propertyName}>{property.name}</h1>
           </div>
-          <span style={styles.propertyIdTag}>ID: {id?.slice(-8)}</span>
+          {property.listingId && (
+            <span style={styles.propertyIdTag}>Listing ID: {property.listingId}</span>
+          )}
         </div>
 
         {property.statusMessage && (

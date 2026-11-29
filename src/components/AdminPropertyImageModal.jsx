@@ -207,7 +207,10 @@ export default function AdminPropertyImageModal({ isOpen, onClose, property, onS
               {property.title}
             </h3>
             <p style={{ margin: "2px 0 0", fontSize: "12px", color: "#64748b" }}>
-              {property.location || property.county || "Kenya"}
+              {[
+                property.location || property.county || "Kenya",
+                property.listingId && `Listing ID: ${property.listingId}`,
+              ].filter(Boolean).join(" · ")}
             </p>
           </div>
           <button

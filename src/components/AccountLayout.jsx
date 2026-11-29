@@ -88,6 +88,16 @@ export default function AccountLayout({ children, preferSeller = false }) {
           <div style={styles.userInfo}>
             <span style={styles.greetingText}>{getGreeting()}</span>
             <span style={styles.userName}>{user?.name}</span>
+            {user?.axxUserId && (
+              <span style={{ color: "#94a3b8", fontSize: "10px", fontWeight: 700, letterSpacing: "0.04em" }}>
+                {user.axxUserId}
+              </span>
+            )}
+            {user?.agentListingId && (
+              <span style={{ color: "#94a3b8", fontSize: "10px", fontWeight: 700, letterSpacing: "0.04em" }}>
+                {user.agentListingId}
+              </span>
+            )}
           </div>
           <ProfileAvatar user={user} size={32} />
           {showLogout && (

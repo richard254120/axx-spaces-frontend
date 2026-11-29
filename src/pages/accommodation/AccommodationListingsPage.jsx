@@ -151,7 +151,7 @@ export default function TourismListingsPage() {
           ) : (
             <div className="prop-grid">
               {properties.map((p) => (
-                <PropertyCard key={p.id || p._id} property={p} onOpen={openProperty} />
+                <PropertyCard key={p.listingId || p.id || p._id} property={p} onOpen={openProperty} />
               ))}
             </div>
           )}

@@ -272,11 +272,20 @@ export default function AxxGoAdmin() {
                                   {l.title}
                                 </Link>
                                 <div style={{ fontSize: "11px", color: "#94a3b8", marginTop: "3px" }}>
-                                  Category: {l.category} • KES {l.price}
+                                  {[
+                                    `Category: ${l.category}`,
+                                    l.listingId && `Listing ID: ${l.listingId}`,
+                                    `KES ${l.price}`,
+                                  ].filter(Boolean).join(" • ")}
                                 </div>
                                 <div style={{ fontSize: "11px", color: "#cbd5e1" }}>
                                   Poster: {l.poster?.name} ({l.poster?.phone})
                                 </div>
+                                {l.poster?.axxUserId && (
+                                  <div style={{ fontSize: "11px", color: "#cbd5e1" }}>
+                                    AxxSpace ID: {l.poster.axxUserId}
+                                  </div>
+                                )}
                               </div>
                             ) : (
                               <span style={{ color: "#ef4444" }}>[Deleted Listing]</span>

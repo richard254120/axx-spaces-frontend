@@ -3,7 +3,15 @@ import PhoneInput from "./PhoneInput";
 
 const API_BASE = import.meta.env.VITE_API_URL || "https://axx-spaces-backend-1.onrender.com/api";
 
-export default function QuickBoostModal({ isOpen, onClose, itemType, itemId, itemName, onSuccess }) {
+export default function QuickBoostModal({
+  isOpen,
+  onClose,
+  itemType,
+  itemId,
+  itemName,
+  publicListingId,
+  onSuccess,
+}) {
   const [selectedPlan, setSelectedPlan] = useState("boost-3days"); // boost-3days or boost-7days
   const [paymentMethod, setPaymentMethod] = useState("mpesa"); // mpesa or bank
   const [phone, setPhone] = useState("");
@@ -142,6 +150,9 @@ export default function QuickBoostModal({ isOpen, onClose, itemType, itemId, ite
         <div style={styles.itemInfo}>
           <div style={styles.itemTypeTag}>{itemType.toUpperCase()}</div>
           <div style={styles.itemNameText}>{itemName}</div>
+          {publicListingId && (
+            <div style={styles.publicListingId}>Listing ID: {publicListingId}</div>
+          )}
         </div>
 
         {completed ? (
@@ -337,6 +348,14 @@ const styles = {
     fontSize: "14px",
     fontWeight: "700",
     color: "#e2e8f0",
+  },
+  publicListingId: {
+    marginLeft: "auto",
+    color: "#fbbf24",
+    fontFamily: "monospace",
+    fontSize: "11px",
+    fontWeight: 700,
+    whiteSpace: "nowrap",
   },
   sectionLabel: {
     fontSize: "12px",

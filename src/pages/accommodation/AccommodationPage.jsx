@@ -129,6 +129,8 @@ export default function AccommodationPage() {
       return backendFeatured.map((p) => ({
         _id: p._id || p.id,
         id: p._id || p.id,
+        listingId: p.listingId,
+        owner: p.owner,
         name: p.name || "Kenyan Stay",
         category: p.category || p.type || "Accommodation",
         type: p.type || p.category || "Hotel",
@@ -417,6 +419,12 @@ export default function AccommodationPage() {
                 >
                   Host Dashboard
                 </button>
+                {(user.axxUserId || user.agentListingId) && (
+                  <div className="user-nav-identity">
+                    {user.axxUserId && <span title="AxxSpace ID">{user.axxUserId}</span>}
+                    {user.agentListingId && <span title="Agent Listing ID">{user.agentListingId}</span>}
+                  </div>
+                )}
                 <div className="user-avatar-circle" title={user.name || "Host"}>
                   {(user.name || "H")[0].toUpperCase()}
                 </div>
@@ -587,16 +595,24 @@ export default function AccommodationPage() {
 
             <div className="mobile-menu-auth-group">
               {isHostUser ? (
-                <button
-                  type="button"
-                  className="mobile-menu-action-btn host-action-primary"
-                  onClick={() => { navigate("/accommodation/dashboard"); setMobileMenuOpen(false); }}
-                >
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" />
-                  </svg>
-                  <span>Go to Host Dashboard →</span>
-                </button>
+                <>
+                  {(user.axxUserId || user.agentListingId) && (
+                    <div className="mobile-host-public-ids">
+                      {user.axxUserId && <span>AxxSpace ID: {user.axxUserId}</span>}
+                      {user.agentListingId && <span>Agent Listing ID: {user.agentListingId}</span>}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    className="mobile-menu-action-btn host-action-primary"
+                    onClick={() => { navigate("/accommodation/dashboard"); setMobileMenuOpen(false); }}
+                  >
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" />
+                    </svg>
+                    <span>Go to Host Dashboard →</span>
+                  </button>
+                </>
               ) : (
                 <>
                   <div className="mobile-auth-duo-row">
@@ -1194,6 +1210,13 @@ export default function AccommodationPage() {
 
                     {/* Property Title */}
                     <h3 className="card-property-title">{prop.name}</h3>
+
+                    {(prop.listingId || prop.owner?.axxUserId) && (
+                      <div className="card-public-ids">
+                        {prop.listingId && <span>Listing ID: {prop.listingId}</span>}
+                        {prop.owner?.axxUserId && <span>Host ID: {prop.owner.axxUserId}</span>}
+                      </div>
+                    )}
 
                     {/* Amenities Chips */}
                     <div className="card-amenities-row">
@@ -1821,6 +1844,9 @@ export default function AccommodationPage() {
                         <div style={{ fontWeight: 800, fontSize: "13px", color: "var(--navy-ink)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                           {p.name}
                         </div>
+                        {p.listingId && (
+                          <div className="wishlist-public-id">Listing ID: {p.listingId}</div>
+                        )}
                         <div style={{ fontSize: "11px", color: "#64748B" }}>{p.location}</div>
                         <div style={{ fontWeight: 800, color: "var(--brand-red)", fontSize: "13px", marginTop: "2px" }}>
                           KSh {(p.price || p.basePrice || 0).toLocaleString()} / night
@@ -2078,6 +2104,23 @@ const css = `
     align-items: center;
     gap: 10px;
   }
+  .user-nav-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    max-width: 120px;
+    color: #cbd5e1;
+    font-family: monospace;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .user-nav-identity span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .dashboard-nav-btn {
     background: rgba(255, 255, 255, 0.1);
     color: #FFFFFF;
@@ -2283,6 +2326,18 @@ const css = `
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+  .mobile-host-public-ids {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    color: #cbd5e1;
+    font-family: monospace;
+    font-size: 10px;
+    font-weight: 700;
   }
   .mobile-auth-duo-row {
     display: flex;
@@ -3117,6 +3172,16 @@ const css = `
     -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  .card-public-ids {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: -4px 0 10px;
+    color: #64748B;
+    font-family: monospace;
+    font-size: 10px;
+    font-weight: 700;
   }
 
   .card-amenities-row {
@@ -4178,6 +4243,13 @@ const css = `
     height: 56px;
     border-radius: 8px;
     object-fit: cover;
+  }
+  .wishlist-public-id {
+    margin-top: 3px;
+    color: #64748B;
+    font-family: monospace;
+    font-size: 10px;
+    font-weight: 700;
   }
   .wishlist-remove-btn {
     background: transparent;

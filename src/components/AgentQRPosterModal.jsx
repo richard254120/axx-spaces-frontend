@@ -20,6 +20,17 @@ const POSTER_H = 1130;
 const NAVY = "#04244D";
 const RED  = "#E51A24";
 
+const fitFontSize = (ctx, text, maxW, size, weight) => {
+  const family = "'Inter', system-ui, sans-serif";
+  ctx.font = `${weight} ${size}px ${family}`;
+  const width = ctx.measureText(text).width;
+  if (width > maxW) {
+    size = Math.floor(size * (maxW / width) * 10) / 10;
+    ctx.font = `${weight} ${size}px ${family}`;
+  }
+  return size;
+};
+
 /* ── Poster shell = the AxXspace pin ─────────────────────────
    Round head + long tapered tail that comes to a point.
 ─────────────────────────────────────────────────────────────── */
@@ -282,6 +293,15 @@ export default function AgentQRPosterModal({ isOpen, onClose, agent }) {
     qCtx.fillStyle = "#64748b";
     qCtx.font = "600 12px 'Inter', system-ui, sans-serif";
     qCtx.fillText("Scan to view availability and details", dlQr.width / 2, 396);
+    const agentIds = [
+      agent?.axxUserId && `AxxSpace ID: ${agent.axxUserId}`,
+      agent?.agentListingId && `Agent ID: ${agent.agentListingId}`,
+    ].filter(Boolean).join("   ·   ");
+    if (agentIds) {
+      fitFontSize(qCtx, agentIds, 330, 11, "700");
+      qCtx.fillStyle = NAVY;
+      qCtx.fillText(agentIds, dlQr.width / 2, 416);
+    }
 
     // ── High-res poster (rendered at 2× for print) ──
     const logoImg = new Image();
@@ -370,6 +390,22 @@ export default function AgentQRPosterModal({ isOpen, onClose, agent }) {
     const qrY = 425;
     ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
 
+    // Agent identity sits between the QR and the contact section.
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.fillStyle = NAVY;
+    fitFontSize(ctx, agentName, 500, 22, "800");
+    ctx.fillText(agentName, cx, 746);
+    const posterAgentIds = [
+      agent?.axxUserId && `AxxSpace ID: ${agent.axxUserId}`,
+      agent?.agentListingId && `Agent ID: ${agent.agentListingId}`,
+    ].filter(Boolean).join("   ·   ");
+    if (posterAgentIds) {
+      fitFontSize(ctx, posterAgentIds, 420, 15, "700");
+      ctx.fillText(posterAgentIds, cx, 772);
+    }
+    ctx.restore();
+
     // 9. Contact Us in Bottom Navy Section
     const contactCenterX = 430;
     ctx.save();
@@ -426,7 +462,13 @@ export default function AgentQRPosterModal({ isOpen, onClose, agent }) {
         <div style={ms.header}>
           <div>
             <h2 style={ms.title}>Agent QR Poster</h2>
-            <p style={ms.subtitle}>{agent?.name || agent?.username || "Agent"}</p>
+            <p style={ms.subtitle}>
+              {[
+                agent?.name || agent?.username || "Agent",
+                agent?.axxUserId && `AxxSpace ID: ${agent.axxUserId}`,
+                agent?.agentListingId && `Agent ID: ${agent.agentListingId}`,
+              ].filter(Boolean).join(" · ")}
+            </p>
           </div>
           <button style={ms.closeBtn} onClick={onClose}>&times;</button>
         </div>

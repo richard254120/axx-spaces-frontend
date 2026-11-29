@@ -326,6 +326,11 @@ export default function AxxGoPost() {
             <strong>"{postResult.listing.title}"</strong> has been published instantly on AxxJunks and is now searchable by
             buyers, tenants, and clients across Kenya.
           </p>
+          {postResult.listing.listingId && (
+            <p style={{ margin: "-12px 0 24px", fontSize: "13px", color: "#94a3b8", fontWeight: "600" }}>
+              Listing ID: {postResult.listing.listingId}
+            </p>
+          )}
 
           {/* Secret Manage Token Box */}
           <div

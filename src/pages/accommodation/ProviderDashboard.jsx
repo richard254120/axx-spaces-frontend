@@ -251,6 +251,12 @@ export default function ProviderDashboard() {
           <h1 style={styles.heroTitle}>
             {getGreeting()}, <span style={styles.titleGradient}>{displayName.split(" ")[0]}</span>!
           </h1>
+          {(user?.axxUserId || user?.agentListingId) && (
+            <div style={styles.hostIdentityRow}>
+              {user.axxUserId && <span>AxxSpace ID: {user.axxUserId}</span>}
+              {user.agentListingId && <span>Agent Listing ID: {user.agentListingId}</span>}
+            </div>
+          )}
           <p style={styles.heroSubtitle}>
             Hospitality Command Center · Oversee your safari camps, beach villas, city apartments, and hotel properties. Track guest engagement, partner with certified agents, and manage room inventory in real-time.
           </p>
@@ -375,6 +381,12 @@ export default function ProviderDashboard() {
                       <div style={styles.agentName}>{req.agent?.name || "Agent"}</div>
                       <div style={styles.agentMeta}>{req.agent?.email}</div>
                       {req.agent?.phone && <div style={styles.agentMeta}>📞 {req.agent.phone}</div>}
+                      {req.agent?.axxUserId && (
+                        <div style={styles.agentMeta}>AxxSpace ID: {req.agent.axxUserId}</div>
+                      )}
+                      {req.agent?.agentListingId && (
+                        <div style={styles.agentMeta}>Agent Listing ID: {req.agent.agentListingId}</div>
+                      )}
                     </div>
                     <span
                       style={{
@@ -770,7 +782,7 @@ export default function ProviderDashboard() {
               const vidCount = l.videos?.length || 0;
 
               return (
-                <article key={propId} style={styles.propertyCard} className="prop-card-hover">
+                <article key={l.listingId || propId} style={styles.propertyCard} className="prop-card-hover">
                   {/* COVER MEDIA */}
                   <div style={styles.cardImageContainer}>
                     {l.thumbnail || (l.images && l.images[0]) ? (
@@ -817,6 +829,10 @@ export default function ProviderDashboard() {
                         <span style={styles.pricePeriod}>/ night</span>
                       </div>
                     </div>
+
+                    {l.listingId && (
+                      <div style={styles.cardPublicId}>Listing ID: {l.listingId}</div>
+                    )}
 
                     <div style={styles.cardLocationRow}>
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
@@ -920,7 +936,7 @@ export default function ProviderDashboard() {
               const isApproved = l.status === "approved" || l.status === "active";
 
               return (
-                <div key={propId} style={styles.listRowItem} className="list-row-hover">
+                <div key={l.listingId || propId} style={styles.listRowItem} className="list-row-hover">
                   <div style={styles.listRowThumb}>
                     {l.thumbnail || (l.images && l.images[0]) ? (
                       <img src={l.thumbnail || l.images[0]} alt={l.name} style={styles.listRowImg} />
@@ -943,6 +959,9 @@ export default function ProviderDashboard() {
                       <span>·</span>
                       <span>{(l.views || 0)} views</span>
                     </div>
+                    {l.listingId && (
+                      <div style={styles.listPublicId}>Listing ID: {l.listingId}</div>
+                    )}
                   </div>
 
                   <div style={styles.listRowPrice}>
@@ -1145,6 +1164,16 @@ const styles = {
     background: "linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)",
     WebkitBackgroundClip: "text",
     WebkitTextFillColor: "transparent",
+  },
+  hostIdentityRow: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "6px 16px",
+    margin: "0 0 10px",
+    color: "#cbd5e1",
+    fontFamily: "monospace",
+    fontSize: "11px",
+    fontWeight: 700,
   },
   heroSubtitle: {
     color: "#94a3b8",
@@ -1807,6 +1836,13 @@ const styles = {
     fontSize: "11px",
     color: "#94a3b8",
   },
+  cardPublicId: {
+    margin: "-8px 0 10px",
+    color: "#94a3b8",
+    fontFamily: "monospace",
+    fontSize: "11px",
+    fontWeight: 700,
+  },
   cardLocationRow: {
     display: "flex",
     alignItems: "center",
@@ -1987,6 +2023,13 @@ const styles = {
     color: "#94a3b8",
     marginTop: "6px",
     flexWrap: "wrap",
+  },
+  listPublicId: {
+    marginTop: "5px",
+    color: "#94a3b8",
+    fontFamily: "monospace",
+    fontSize: "11px",
+    fontWeight: 700,
   },
   listRowPrice: {
     textAlign: "right",

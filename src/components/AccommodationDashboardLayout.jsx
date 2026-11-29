@@ -151,6 +151,12 @@ export default function AccommodationDashboardLayout({ children }) {
               <div style={styles.userInfoText}>
                 <span style={styles.greetingText}>{getGreeting()}</span>
                 <span style={styles.userName}>{user?.name?.split(" ")[0] || "Host"}</span>
+                {user?.axxUserId && (
+                  <span style={styles.userPublicId}>AxxSpace ID: {user.axxUserId}</span>
+                )}
+                {user?.agentListingId && (
+                  <span style={styles.userPublicId}>Agent Listing ID: {user.agentListingId}</span>
+                )}
               </div>
               <div style={styles.avatarWrap}>
                 <ProfileAvatar user={user} size={36} />
@@ -206,6 +212,12 @@ export default function AccommodationDashboardLayout({ children }) {
                 <div style={styles.mobileUserName}>{user?.name || "Accommodation Host"}</div>
                 <div style={styles.mobileUserEmail}>{user?.email || "host@axxspace.com"}</div>
                 <div style={styles.mobileUserRole}>Verified Host Partner</div>
+                {user?.axxUserId && (
+                  <div style={styles.mobileUserId}>AxxSpace ID: {user.axxUserId}</div>
+                )}
+                {user?.agentListingId && (
+                  <div style={styles.mobileUserId}>Agent Listing ID: {user.agentListingId}</div>
+                )}
               </div>
             </div>
 
@@ -447,6 +459,16 @@ const styles = {
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
   },
+  userPublicId: {
+    color: "#94a3b8",
+    fontSize: "9px",
+    fontWeight: 700,
+    fontFamily: "monospace",
+    maxWidth: "150px",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+  },
   avatarWrap: {
     position: "relative",
   },
@@ -513,6 +535,13 @@ const styles = {
     fontSize: "11px",
     fontWeight: 700,
     color: "#fbbf24",
+    marginTop: "2px",
+  },
+  mobileUserId: {
+    fontSize: "10px",
+    fontWeight: 700,
+    fontFamily: "monospace",
+    color: "#94a3b8",
     marginTop: "2px",
   },
   mobileNav: {

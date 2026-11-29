@@ -1424,6 +1424,12 @@ export default function AgentDashboard() {
           </div>
           <div style={s.profileInfo}>
             <div style={{ ...s.profileName, fontSize: isMobile ? '18px' : '24px' }}>{user?.name || "Agent"}</div>
+            {(user?.axxUserId || user?.agentListingId) && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', margin: '2px 0 8px', fontSize: '12px', color: '#6b7280' }}>
+                {user?.axxUserId && <span><strong>AxxSpace ID:</strong> {user.axxUserId}</span>}
+                {user?.agentListingId && <span><strong>Agent ID:</strong> {user.agentListingId}</span>}
+              </div>
+            )}
 
             {/* Profile completeness bar */}
             <div style={{ marginTop: '8px', marginBottom: '12px' }}>
@@ -1783,6 +1789,11 @@ export default function AgentDashboard() {
 
                       <div style={s.houseContent}>
                         <h3 style={s.houseTitle} title={house.title}>{house.title}</h3>
+                        {house.listingId && (
+                          <div style={{ marginTop: '4px', fontSize: '11px', color: '#6b7280', fontWeight: 600 }}>
+                            Listing ID: {house.listingId}
+                          </div>
+                        )}
                         <div style={s.houseLocation}>
                           {house.location || house.county || "Kenya"}
                         </div>
@@ -1942,6 +1953,11 @@ export default function AgentDashboard() {
                       </div>
                       <div style={s.houseBody}>
                         <h4 style={s.houseTitle}>{acc.name || "Untitled Accommodation"}</h4>
+                        {acc.listingId && (
+                          <p style={{ margin: '4px 0 0', fontSize: '11px', color: '#6b7280', fontWeight: 600 }}>
+                            Listing ID: {acc.listingId}
+                          </p>
+                        )}
                         <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#6b7280' }}>
                           {[acc.address, acc.county].filter(Boolean).join(', ') || 'No location set'}
                         </p>

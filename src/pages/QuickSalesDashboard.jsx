@@ -96,7 +96,7 @@ export default function QuickSalesDashboard() {
 
   const [form, setForm] = useState({
     title: "", description: "", category: "", condition: "",
-    price: "", quantity: "", location: "", county: "", lat: "", lng: ""
+    price: "", quantity: "", location: "", county: "", lat: "", lng: "", listingId: ""
   });
 
   const [boostModalOpen, setBoostModalOpen] = useState(false);
@@ -161,7 +161,7 @@ export default function QuickSalesDashboard() {
     };
   }, [materials]);
 
-  const emptyForm = { title: "", description: "", category: "", condition: "", price: "", quantity: "", location: "", county: "", lat: "", lng: "" };
+  const emptyForm = { title: "", description: "", category: "", condition: "", price: "", quantity: "", location: "", county: "", lat: "", lng: "", listingId: "" };
 
   const handleChange = (e) => {
     setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
@@ -187,6 +187,7 @@ export default function QuickSalesDashboard() {
       title: m.title || "", description: m.description || "", category: m.category || "",
       condition: m.condition || "", price: m.price ?? "", quantity: m.quantity ?? "",
       location: m.location || "", county: m.county || "", lat: m.lat ?? "", lng: m.lng ?? "",
+      listingId: m.listingId || "",
     });
     setImages([]);
     setPreviews([]);
@@ -206,7 +207,9 @@ export default function QuickSalesDashboard() {
     setSuccess("");
     try {
       const formData = new FormData();
-      Object.entries(form).forEach(([k, v]) => formData.append(k, v));
+      Object.entries(form).forEach(([k, v]) => {
+        if (k !== "listingId") formData.append(k, v);
+      });
       images.forEach((img) => formData.append("images", img));
 
       const url = editingId
@@ -277,7 +280,7 @@ export default function QuickSalesDashboard() {
       preferSeller
       logoutTo="/user-login"
       title="Seller Dashboard"
-      subtitle={seller ? `${seller.name || "Seller"}${seller.email ? ` • ${seller.email}` : ""}` : undefined}
+      subtitle={seller ? `${seller.name || "Seller"}${seller.email ? ` • ${seller.email}` : ""}${seller.axxUserId ? ` • ${seller.axxUserId}` : ""}` : undefined}
       activeId={view}
       onSelect={(id) => { setView(id); if (id !== "upload" && editingId) resetForm(); }}
       nav={[
@@ -405,6 +408,9 @@ export default function QuickSalesDashboard() {
                   </div>
                   <div style={s.cardBody}>
                     <h3 style={s.cardTitle}>{m.title}</h3>
+                    {m.listingId && (
+                      <p style={s.cardListingId}>Listing ID: {m.listingId}</p>
+                    )}
                     <p style={s.cardPrice}>KES {m.price?.toLocaleString()}</p>
                     <p style={s.cardMeta}>Qty: {m.quantity} • {m.location}, {m.county}</p>
                     <div style={s.engagementStats}>
@@ -471,6 +477,9 @@ export default function QuickSalesDashboard() {
                   ? "Update your listing details below. New images you add will be appended to the existing gallery."
                   : "Fill in the details below to list your item on QuickSales"}
               </p>
+              {editingId && form.listingId && (
+                <p style={s.editListingId}>Listing ID: {form.listingId}</p>
+              )}
             </div>
             {editingId && (
               <button className="qs-cancel-edit" style={s.cancelEditBtn} onClick={() => { resetForm(); setView("listings"); }}>
@@ -571,6 +580,7 @@ export default function QuickSalesDashboard() {
           itemType="material"
           itemId={selectedMaterialForBoost._id}
           itemName={selectedMaterialForBoost.title}
+          publicListingId={selectedMaterialForBoost.listingId}
           onSuccess={fetchMyMaterials}
         />
       )}
@@ -611,6 +621,8 @@ const s = {
   statusBadge: { position: "absolute", top: "12px", left: "12px", padding: "6px 12px", borderRadius: "8px", fontSize: "0.75rem", fontWeight: 800, backdropFilter: "blur(10px)", textTransform: "uppercase", letterSpacing: "0.4px" },
   cardBody: { padding: "20px" },
   cardTitle: { margin: "0 0 10px 0", fontSize: "1.05rem", fontWeight: 800, letterSpacing: "-0.3px", lineHeight: 1.3 },
+  cardListingId: { color: "#fbbf24", fontFamily: "monospace", fontSize: "0.75rem", fontWeight: 700, margin: "0 0 10px" },
+  editListingId: { color: "#fbbf24", fontFamily: "monospace", fontSize: "0.8rem", fontWeight: 700, margin: "8px 0 0" },
   cardPrice: { color: "#fbbf24", fontWeight: 800, fontSize: "1.2rem", margin: "0 0 8px 0", letterSpacing: "-0.5px" },
   cardMeta: { color: "#94a3b8", fontSize: "0.85rem", margin: 0, lineHeight: "1.5" },
   engagementStats: { display: "flex", alignItems: "center", gap: "10px", marginTop: "12px", fontSize: "0.8rem", color: "#94a3b8", fontWeight: 500 },

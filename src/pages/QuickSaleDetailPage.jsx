@@ -340,6 +340,11 @@ export default function QuickSaleDetailPage() {
                 <h1 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "28px", fontWeight: 800, color: "#0F172A", margin: "0 0 10px 0", lineHeight: 1.25 }}>
                   {item.title}
                 </h1>
+                {item.listingId && (
+                  <p style={{ color: "#dc2626", fontSize: "13px", fontWeight: 700, margin: "0 0 10px", fontFamily: "monospace" }}>
+                    Listing ID: {item.listingId}
+                  </p>
+                )}
 
                 <p style={{ display: "flex", alignItems: "center", gap: "6px", color: "#64748b", fontSize: "14px", margin: "0 0 20px 0", fontWeight: 600 }}>
                   <span style={{ color: "#E31B1B" }}>📍</span> {item.location ? `${item.location}, ` : ""}{item.county || "Kenya"}
@@ -375,6 +380,9 @@ export default function QuickSaleDetailPage() {
                     </div>
                     <div>
                       <div style={{ fontWeight: 800, color: "#0F172A", fontSize: "14px" }}>{item.sellerName || "Verified Seller"}</div>
+                      {item.seller?.axxUserId && (
+                        <div style={{ fontSize: "12px", color: "#64748b", fontWeight: 600 }}>AxxSpace ID: {item.seller.axxUserId}</div>
+                      )}
                       <div style={{ fontSize: "12px", color: "#16a34a", fontWeight: 600 }}>✓ Verified Seller</div>
                     </div>
                   </div>

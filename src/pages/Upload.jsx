@@ -140,11 +140,11 @@ export default function Upload() {
 
   const landlordType = user?.landlordType || "general";
 
-  const [autoRefCode] = useState(() => `AXX-${Math.floor(1000 + Math.random() * 9000)}`);
   const todayDateFormatted = new Date().toISOString().split("T")[0];
 
   const [formData, setFormData] = useState({
     listingType: "rent",
+    listingId: "",
     title: "",
     description: "",
     location: "",
@@ -193,6 +193,7 @@ export default function Upload() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [createdListingId, setCreatedListingId] = useState("");
   const [locLoading, setLocLoading] = useState(false);
   const [selectedUniversity, setSelectedUniversity] = useState(null);
 
@@ -220,6 +221,7 @@ export default function Upload() {
 
           setFormData({
             listingType: data.listingType === "sale" ? "sale" : "rent",
+            listingId: data.listingId || "",
             title: data.title || "",
             description: data.description || "",
             location: data.location || "",
@@ -492,6 +494,7 @@ export default function Upload() {
     e.preventDefault();
     setError("");
     setSuccess("");
+    setCreatedListingId("");
 
     if (!consent) {
       setError("Please agree to the terms and conditions before submitting");
@@ -540,6 +543,7 @@ export default function Upload() {
       }
 
       Object.keys(formData).forEach((key) => {
+        if (key === "listingId") return;
         if (formData[key] !== undefined && formData[key] !== null) {
           if (key === "amenities") {
             formDataToSend.append("amenities", JSON.stringify(formData.amenities));
@@ -587,6 +591,16 @@ export default function Upload() {
         throw new Error(errorData.message || errorData.error || "Submission failed");
       }
 
+      const responseData = await response.json().catch(() => ({}));
+      const responseListingId = responseData?.property?.listingId || responseData?.listingId || "";
+      if (responseListingId) {
+        if (isEditMode) {
+          setFormData((prev) => ({ ...prev, listingId: responseListingId }));
+        } else {
+          setCreatedListingId(responseListingId);
+        }
+      }
+
       setSuccess(
         isEditMode
           ? "Property updated successfully!"
@@ -595,7 +609,7 @@ export default function Upload() {
 
       if (!isEditMode) {
         setFormData({
-          listingType: formData.listingType, title: "", description: "", location: "", price: "",
+          listingType: formData.listingType, listingId: "", title: "", description: "", location: "", price: "",
           deposit: "", bedrooms: "", bathrooms: 1, amenities: [], totalUnits: 1,
           furnished: true, leaseType: "monthly", availableFrom: "", rules: "",
           propertyType: "", county: "", lat: "", lng: "",
@@ -736,6 +750,7 @@ export default function Upload() {
           <div style={styles.successBanner}>
             <span style={{ fontSize: "16px" }}>✅</span>
             <span>{success}</span>
+            {createdListingId && <span>Listing ID: {createdListingId}</span>}
           </div>
         )}
 
@@ -1119,15 +1134,16 @@ export default function Upload() {
                 <div style={styles.gridTwo}>
                   <div style={styles.formGroup}>
                     <label style={styles.label}>
-                      Listing Reference <span style={styles.autoTag}>Auto</span>
+                      Listing ID <span style={styles.autoTag}>Auto</span>
                     </label>
                     <input
                       type="text"
-                      value={isEditMode && id ? `AXX-${id.slice(-4).toUpperCase()}` : autoRefCode}
+                      value={formData.listingId || createdListingId || ""}
+                      placeholder="Assigned after submission"
                       readOnly
                       style={styles.readOnlyInput}
                     />
-                    <span style={styles.helperText}>Unique verification reference for your property.</span>
+                    <span style={styles.helperText}>Public listing ID assigned when your property is created.</span>
                   </div>
 
                   <div style={styles.formGroup}>

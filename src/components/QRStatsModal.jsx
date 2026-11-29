@@ -54,7 +54,9 @@ export default function QRStatsModal({ isOpen, onClose, property }) {
         <div style={styles.header}>
           <div>
             <h2 style={styles.title}> QR scan & Inquiry Analytics</h2>
-            <p style={styles.subtitle}>{property.title}</p>
+            <p style={styles.subtitle}>
+              {[property.title, property.listingId && `Listing ID: ${property.listingId}`].filter(Boolean).join(" · ")}
+            </p>
           </div>
           <button style={styles.closeBtn} onClick={onClose}>&times;</button>
         </div>

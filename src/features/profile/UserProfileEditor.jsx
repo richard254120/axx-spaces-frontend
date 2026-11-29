@@ -137,6 +137,8 @@ export default function UserProfileEditor({
             id: updated._id,
             name: updated.name,
             email: updated.email,
+            axxUserId: updated.axxUserId,
+            agentListingId: updated.agentListingId,
           }));
         }
         const sellerUser = localStorage.getItem("sellerUser");
@@ -305,6 +307,8 @@ export default function UserProfileEditor({
             <Info label="Email" value={profile.email} />
             <Info label="Phone" value={profile.phone || "—"} />
             <Info label="Role" value={profile.role} />
+            {profile.axxUserId && <Info label="AxxSpace user ID" value={profile.axxUserId} />}
+            {profile.agentListingId && <Info label="Agent listing ID" value={profile.agentListingId} />}
             {profile.county && <Info label="County" value={profile.county} />}
             {profile.memberSince && (
               <Info label="Member since" value={new Date(profile.memberSince).toLocaleDateString("en-KE", { month: "short", year: "numeric" })} />

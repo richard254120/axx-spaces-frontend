@@ -126,6 +126,9 @@ export default function BoostListingModal({ listing, listingType, onClose, onSuc
                 </span>
               )}
             </p>
+            {listing.listingId && (
+              <p style={s.listingId}>Listing ID: {listing.listingId}</p>
+            )}
           </div>
           <button type="button" style={s.closeBtn} onClick={onClose}>✕</button>
         </div>
@@ -209,6 +212,7 @@ const s = {
   header: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px", marginBottom: "18px" },
   title: { margin: 0, fontSize: "19px", fontWeight: 800, color: "#fbbf24" },
   subtitle: { margin: "4px 0 0", fontSize: "13px", color: "#94a3b8" },
+  listingId: { margin: "5px 0 0", fontSize: "11px", fontWeight: 700, fontFamily: "monospace", color: "#cbd5e1" },
   activeTag: { color: "#34d399", fontWeight: 700 },
   closeBtn: {
     background: "rgba(255,255,255,0.06)",

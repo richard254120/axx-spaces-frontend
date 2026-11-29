@@ -412,9 +412,14 @@ export default function AxxGoDetail() {
               </div>
 
               {/* Title */}
-              <h1 style={{ margin: "0 0 14px", fontSize: "clamp(20px, 3vw, 24px)", fontWeight: "800", lineHeight: 1.35, color: "#f8fafc" }}>
+              <h1 style={{ margin: "0 0 14px", fontSize: "clamp(20px, 3vw, 24px)", fontWeight: 800, lineHeight: 1.35, color: "#f8fafc" }}>
                 {listing.title}
               </h1>
+              {listing.listingId && (
+                <p style={{ margin: "0 0 14px", fontSize: "12px", color: "#94a3b8", fontWeight: "600" }}>
+                  Listing ID: {listing.listingId}
+                </p>
+              )}
 
               {/* Price */}
               <div
@@ -635,6 +640,11 @@ export default function AxxGoDetail() {
                   <div>
                     <h4 style={{ margin: 0, fontSize: "15px", fontWeight: "700" }}>{listing.poster?.name || "Seller"}</h4>
                     <p style={{ margin: "2px 0 0", fontSize: "12px", color: "#94a3b8" }}>Direct Poster on AxxJunks</p>
+                    {listing.poster?.axxUserId && (
+                      <p style={{ margin: "2px 0 0", fontSize: "12px", color: "#cbd5e1", fontWeight: "600" }}>
+                        AxxSpace ID: {listing.poster.axxUserId}
+                      </p>
+                    )}
                   </div>
                 </div>
 

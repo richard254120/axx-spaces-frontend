@@ -122,6 +122,9 @@ export default function SavedListingsPage() {
                 )}
                 <div style={styles.cardBody}>
                   <h3 style={styles.cardTitle}>{biz?.businessName || "Business"}</h3>
+                  {biz?.listingId && (
+                    <p style={styles.cardListingId}>Listing ID: {biz.listingId}</p>
+                  )}
                   {biz?.category && <span style={styles.cardCategory}>{biz.category}</span>}
                   {biz?.county && <p style={styles.cardLocation}>{biz.county}</p>}
                   {fav.notes && <p style={styles.cardNotes}>{fav.notes}</p>}
@@ -207,6 +210,7 @@ const styles = {
   cardImg: { width: "100%", height: "100%", objectFit: "cover" },
   cardBody: { padding: 20 },
   cardTitle: { color: "#f1f5f9", fontSize: "1.1rem", margin: "0 0 8px", fontWeight: 700 },
+  cardListingId: { color: "#fbbf24", fontSize: "0.75rem", margin: "0 0 10px", fontFamily: "monospace", fontWeight: 700 },
   cardCategory: {
     display: "inline-block", padding: "3px 10px", background: "rgba(251,191,36,0.15)",
     color: "#fbbf24", borderRadius: 12, fontSize: "0.75rem", fontWeight: 600, marginBottom: 8,

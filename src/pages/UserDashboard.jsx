@@ -225,6 +225,9 @@ export default function UserDashboard() {
                         <h3 style={s.itemCardTitle}>{biz.name}</h3>
                         <span style={{ ...s.statusBadge, background: st.bg, color: st.color }}>{st.label}</span>
                       </div>
+                      {biz.listingId && (
+                        <p style={s.itemCardId}>Listing ID: {biz.listingId}</p>
+                      )}
                       <p style={s.itemCardDesc}>{biz.description?.substring(0, 120)}...</p>
                       <div style={s.itemCardMeta}>
                         <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
@@ -295,6 +298,7 @@ export default function UserDashboard() {
           itemType="business"
           itemId={selectedBusinessForBoost._id}
           itemName={selectedBusinessForBoost.name}
+          publicListingId={selectedBusinessForBoost.listingId}
           onSuccess={loadAllData}
         />
       )}
@@ -547,6 +551,13 @@ const s = {
     fontWeight: "800",
     color: "#f1f5f9",
     letterSpacing: "-0.3px",
+  },
+  itemCardId: {
+    margin: "6px 16px 0",
+    color: "#fbbf24",
+    fontFamily: "monospace",
+    fontSize: "12px",
+    fontWeight: 700,
   },
   itemCardDesc: {
     margin: "0 16px 12px 16px",

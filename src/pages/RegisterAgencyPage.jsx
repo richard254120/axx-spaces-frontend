@@ -140,11 +140,13 @@ export default function RegisterAgencyPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [registeredAgency, setRegisteredAgency] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setSuccess("");
+    setRegisteredAgency(null);
 
     if (!user) {
       setError("You must be logged in to register an agency. Please log in first.");
@@ -193,6 +195,7 @@ export default function RegisterAgencyPage() {
       const data = await response.json();
 
       if (response.ok) {
+        setRegisteredAgency(data.agency || null);
         setSuccess("Agency registered successfully! The admin account has been created. You can now log in with the admin credentials.");
         // Reset form
         setName("");
@@ -231,7 +234,20 @@ export default function RegisterAgencyPage() {
         </div>
 
         {error && <div style={s.error}>{error}</div>}
-        {success && <div style={s.success}>{success}</div>}
+        {success && (
+          <div style={s.success}>
+            <div>{success}</div>
+            {registeredAgency?.listingId && (
+              <div style={{ marginTop: "6px", fontWeight: 700 }}>Agency Listing ID: {registeredAgency.listingId}</div>
+            )}
+            {registeredAgency?.adminAxxUserId && (
+              <div style={{ marginTop: "4px", fontWeight: 700 }}>Admin AxxSpace ID: {registeredAgency.adminAxxUserId}</div>
+            )}
+            {registeredAgency?.adminAgentListingId && (
+              <div style={{ marginTop: "4px", fontWeight: 700 }}>Admin Agent ID: {registeredAgency.adminAgentListingId}</div>
+            )}
+          </div>
+        )}
 
         {!user && (
           <div style={{ background: "#fef3c7", border: "1px solid #fcd34d", borderRadius: "8px", padding: "16px", marginBottom: "20px", textAlign: "center" }}>

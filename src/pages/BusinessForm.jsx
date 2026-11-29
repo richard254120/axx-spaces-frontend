@@ -105,6 +105,23 @@ const styles = {
     marginBottom: "30px",
     textAlign: "center",
   },
+  formPublicId: {
+    color: "#fbbf24",
+    fontFamily: "monospace",
+    fontSize: "13px",
+    fontWeight: 700,
+    margin: "-18px 0 26px",
+    textAlign: "center",
+  },
+  identityPublicId: {
+    color: "#94a3b8",
+    fontSize: "13px",
+    margin: "-8px 0 18px",
+  },
+  identityPublicIdStrong: {
+    color: "#fbbf24",
+    fontFamily: "monospace",
+  },
   section: {
     marginBottom: "30px",
   },
@@ -1013,6 +1030,7 @@ export default function BusinessForm() {
     const payload = {
       ...basePayload,
     };
+    delete payload.listingId;
 
     if (payload.location) {
       payload.location = {
@@ -1031,7 +1049,9 @@ export default function BusinessForm() {
         setCountdown(3);
       } else {
         const res = await API.post("/business", payload);
-        setSuccess(res.data.message || "Business submitted for review!");
+        const message = (res.data.message || "Business submitted for review!").trim();
+        const createdListingId = res.data.business?.listingId;
+        setSuccess(createdListingId ? `${message} Listing ID: ${createdListingId}` : message);
         setTimeout(() => navigate("/business-dashboard"), 2000);
       }
     } catch (err) {
@@ -1055,6 +1075,9 @@ export default function BusinessForm() {
         <h1 style={styles.title}>
           {isEditing ? " Edit Business" : " Add Business"}
         </h1>
+        {isEditing && formData.listingId && (
+          <p style={styles.formPublicId}>Listing ID: {formData.listingId}</p>
+        )}
 
         {!isEditing && (
           <div style={styles.instructions}>
@@ -1147,6 +1170,11 @@ export default function BusinessForm() {
               required
               placeholder="Enter your name or company name"
             />
+            {user?.axxUserId && (
+              <p style={styles.identityPublicId}>
+                AxxSpace ID: <strong style={styles.identityPublicIdStrong}>{user.axxUserId}</strong>
+              </p>
+            )}
 
             <label style={styles.label}>Business Name *</label>
             <input

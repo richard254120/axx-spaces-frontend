@@ -604,7 +604,7 @@ const normalise = (item, tab) => {
   }
 
   return {
-    id: item._id, title, loc, price, detail,
+    id: item._id, listingId: item.listingId, title, loc, price, detail,
     cat: item.propertyType || item.type || item.category || item.categories?.[0] || "Verified",
     img: getImage(item, tab),
     images,
@@ -1158,6 +1158,7 @@ export default function HomePro() {
               <div className="ax-hero-card-body">
                 <strong>{heroPreview?.title || "Verified homes and stays"}</strong>
                 <span>{heroPreview?.loc || "Across all 47 counties"}</span>
+                {heroPreview?.listingId && <span>{heroPreview.listingId}</span>}
                 <span className="ax-price">{heroPreview?.price || "Direct owner prices"}</span>
               </div>
             </div>
@@ -1245,6 +1246,7 @@ export default function HomePro() {
                     <span className="ax-card-cat">{it.cat}</span>
                     <h3>{it.title}</h3>
                     <span className="ax-card-loc">{it.loc}</span>
+                    {it.listingId && <span className="ax-card-loc">{it.listingId}</span>}
                     <div className="ax-card-foot">{it.price}</div>
                   </div>
                 </button>

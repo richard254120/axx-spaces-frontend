@@ -121,6 +121,7 @@ export default function BecomeAgentPage() {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [applicationResult, setApplicationResult] = useState(null);
 
   const handleFileUpload = async (file, type) => {
     if (!file) return;
@@ -163,6 +164,7 @@ export default function BecomeAgentPage() {
     e.preventDefault();
     setError("");
     setSuccess("");
+    setApplicationResult(null);
 
     if (!user) {
       setError("You must be logged in to apply as an agent. Please log in first.");
@@ -197,6 +199,7 @@ export default function BecomeAgentPage() {
       const data = await response.json();
 
       if (response.ok) {
+        setApplicationResult(data.user || null);
         setSuccess("Application submitted successfully! Your application is pending verification. You will be notified once approved.");
         setPhone("");
         setCounty("");
@@ -229,7 +232,17 @@ export default function BecomeAgentPage() {
         </div>
 
         {error && <div style={s.error}>{error}</div>}
-        {success && <div style={s.success}>{success}</div>}
+        {success && (
+          <div style={s.success}>
+            <div>{success}</div>
+            {applicationResult?.axxUserId && (
+              <div style={{ marginTop: "6px", fontWeight: 700 }}>AxxSpace ID: {applicationResult.axxUserId}</div>
+            )}
+            {applicationResult?.agentListingId && (
+              <div style={{ marginTop: "4px", fontWeight: 700 }}>Agent ID: {applicationResult.agentListingId}</div>
+            )}
+          </div>
+        )}
 
         {!user && (
           <div style={{ background: "#fef3c7", border: "1px solid #fcd34d", borderRadius: "8px", padding: "16px", marginBottom: "20px", textAlign: "center" }}>

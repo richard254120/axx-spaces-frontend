@@ -482,10 +482,6 @@ export default function LandlordDashboard() {
       );
     }
 
-    const getPromoUrl = () => {
-      return `https://axxspace.com/property/${selectedProperty._id ? selectedProperty._id.slice(-6).toUpperCase() : "AX12345"}`;
-    };
-
     const downloadQR = () => {
       const link = document.createElement("a");
       link.download = `axxspace_qr_${selectedProperty.title.replace(/\s+/g, "_").toLowerCase()}_${promoSource}.png`;
@@ -511,7 +507,9 @@ export default function LandlordDashboard() {
                 style={styles.formSelect}
               >
                 {propertiesList.map(p => (
-                  <option key={p._id} value={p._id}>{p.title}</option>
+                  <option key={p._id} value={p._id}>
+                    {p.title}{p.listingId ? ` · ${p.listingId}` : ""}
+                  </option>
                 ))}
               </select>
             </div>
@@ -525,6 +523,9 @@ export default function LandlordDashboard() {
               />
               <div style={styles.promoPropInfo}>
                 <h4 style={styles.promoPropTitle}>{selectedProperty.title}</h4>
+                {selectedProperty.listingId && (
+                  <p style={styles.promoPropId}>Listing ID: {selectedProperty.listingId}</p>
+                )}
                 <p style={styles.promoPropLoc}> {selectedProperty.location}</p>
                 <a href={`/listings/${selectedProperty._id}`} target="_blank" rel="noreferrer" style={styles.promoPropLink}>
                   View Property
@@ -532,16 +533,18 @@ export default function LandlordDashboard() {
               </div>
             </div>
 
-            {/* Property URL */}
-            <div style={styles.formGroup}>
-              <label style={styles.fieldLabel}>Property URL</label>
-              <input
-                type="text"
-                value={getPromoUrl()}
-                readOnly
-                style={styles.formInputReadOnly}
-              />
-            </div>
+            {/* Public listing reference */}
+            {selectedProperty.listingId && (
+              <div style={styles.formGroup}>
+                <label style={styles.fieldLabel}>Listing ID</label>
+                <input
+                  type="text"
+                  value={selectedProperty.listingId}
+                  readOnly
+                  style={styles.formInputReadOnly}
+                />
+              </div>
+            )}
 
             {/* Channel Source */}
             <div style={styles.formGroup}>
@@ -563,6 +566,9 @@ export default function LandlordDashboard() {
           {/* QR Preview Block */}
           <div style={styles.promoteQrCard}>
             <div style={styles.promoteQrTitle}>QR Code Preview</div>
+            {selectedProperty.listingId && (
+              <div style={styles.promoQrListingId}>Listing ID: {selectedProperty.listingId}</div>
+            )}
 
             <div style={styles.promoteQrFrame}>
               {qrCodeDataUrl ? (
@@ -667,6 +673,8 @@ export default function LandlordDashboard() {
                         <div style={{ fontSize: "15px", fontWeight: 700, color: "#1f2937" }}>{request.agent?.name}</div>
                         <div style={{ fontSize: "12px", color: "#6b7280" }}>{request.agent?.email}</div>
                         {request.agent?.phone && <div style={{ fontSize: "12px", color: "#6b7280" }}>Tel: {request.agent.phone}</div>}
+                        {request.agent?.axxUserId && <div style={{ fontSize: "12px", color: "#6b7280" }}>AxxSpace ID: {request.agent.axxUserId}</div>}
+                        {request.agent?.agentListingId && <div style={{ fontSize: "12px", color: "#6b7280" }}>Agent Listing ID: {request.agent.agentListingId}</div>}
                       </div>
                     </div>
                     {request.agentMessage && (
@@ -816,6 +824,9 @@ export default function LandlordDashboard() {
                       {/* Info detail */}
                       <div style={styles.propertyContent}>
                         <h3 style={styles.propertyTitle}>{property.title}</h3>
+                        {property.listingId && (
+                          <p style={styles.propertyListingId}>Listing ID: {property.listingId}</p>
+                        )}
                         <p style={{ ...styles.propertyLocation, display: "flex", alignItems: "center", gap: "4px" }}>
                           <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                           <span>{property.location}</span>
@@ -917,7 +928,7 @@ export default function LandlordDashboard() {
                                 <option value="">Direct Landlord Management</option>
                                 {agents.map((agent) => (
                                   <option key={agent._id} value={agent._id}>
-                                    {agent.name} ({agent.phone})
+                                    {agent.name} ({agent.phone}){agent.axxUserId ? ` · AxxSpace ID: ${agent.axxUserId}` : ""}{agent.agentListingId ? ` · Agent Listing ID: ${agent.agentListingId}` : ""}
                                   </option>
                                 ))}
                               </select>
@@ -1675,6 +1686,13 @@ const styles = {
     color: "#f1f5f9",
     letterSpacing: "-0.3px"
   },
+  propertyListingId: {
+    margin: "0 0 6px",
+    fontSize: "11px",
+    fontWeight: 700,
+    color: "#94a3b8",
+    letterSpacing: "0.04em"
+  },
   propertyLocation: {
     margin: "0 0 6px",
     fontSize: "13px",
@@ -1905,6 +1923,12 @@ const styles = {
     color: "#ffffff",
     margin: "0 0 4px 0",
   },
+  promoPropId: {
+    fontSize: "11px",
+    fontWeight: 700,
+    color: "#fbbf24",
+    margin: "0 0 4px 0",
+  },
   promoPropLoc: {
     fontSize: "12px",
     color: "#94a3b8",
@@ -1932,6 +1956,12 @@ const styles = {
     color: "#fbbf24",
     textTransform: "uppercase",
     letterSpacing: "1.2px",
+    marginBottom: "16px",
+  },
+  promoQrListingId: {
+    fontSize: "12px",
+    fontWeight: 700,
+    color: "#94a3b8",
     marginBottom: "16px",
   },
   promoteQrFrame: {

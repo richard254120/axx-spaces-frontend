@@ -145,6 +145,16 @@ export default function DashboardShell({
             <div style={S.userChip}>
               <span style={S.greeting}>{getGreeting()},</span>
               <span style={{ ...S.userName, color: effAccent }}>{user?.name || "Account"}</span>
+              {user?.axxUserId && (
+                <span style={{ color: DASH.faint, fontSize: "10px", fontWeight: 700, letterSpacing: "0.04em" }}>
+                  {user.axxUserId}
+                </span>
+              )}
+              {user?.agentListingId && (
+                <span style={{ color: DASH.faint, fontSize: "10px", fontWeight: 700, letterSpacing: "0.04em" }}>
+                  {user.agentListingId}
+                </span>
+              )}
             </div>
             <ProfileAvatar user={user} size={34} />
             {showLogout && (

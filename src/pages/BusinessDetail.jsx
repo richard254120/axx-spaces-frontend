@@ -1186,6 +1186,12 @@ export default function BusinessDetail() {
                 <IconPin size={16} />
                 {b.location.town}, {b.location.county}{b.location.address && `, ${b.location.address}`}
               </span>
+              {b.listingId && (
+                <span className="bd-meta-item">
+                  <IconTag size={16} />
+                  Listing ID: <strong>{b.listingId}</strong>
+                </span>
+              )}
               {b.yearEstablished && (
                 <span className="bd-meta-item">
                   <IconCalendar size={16} />
@@ -1635,6 +1641,9 @@ export default function BusinessDetail() {
                   <div className="bd-owner-avatar"><IconUser size={20} /></div>
                   <div style={{ minWidth: 0 }}>
                     <div className="bd-owner-name">{b.owner.name}</div>
+                    {b.owner.axxUserId && (
+                      <div className="bd-owner-detail">AxxSpace ID: {b.owner.axxUserId}</div>
+                    )}
                     <div className="bd-owner-detail">{b.owner.email}</div>
                     <div className="bd-owner-detail">{b.owner.phone}</div>
                   </div>
