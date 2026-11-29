@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext, useMemo, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import API from "../api/api";
 import bgVideo from "../assets/homepage-hero.mp4";
@@ -145,6 +145,22 @@ const css = `
 .ax-root .ax-btn.ghost:hover{background:var(--green-l);transform:none}
 .ax-root .ax-btn.amber{background:var(--amber);color:#2A1A00}
 .ax-root .ax-btn.amber:hover{background:#E39425}
+.ax-root .ax-btn:disabled{opacity:.65;cursor:wait;transform:none}
+.ax-root .ax-search-hint{display:block;margin-top:10px;color:var(--mute);font-size:13px}
+.ax-root .ax-search .ax-search-hint{padding:0 18px 16px}
+.ax-root .ax-search-results{scroll-margin-top:90px}
+.ax-root .ax-search-group{margin-bottom:44px}
+.ax-root .ax-search-group:last-child{margin-bottom:0}
+.ax-root .ax-search-group-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.ax-root .ax-search-group-head h3{font-size:23px;font-weight:700}
+.ax-root .ax-search-group-head span{color:var(--mute);font-size:14px}
+.ax-root .ax-search-card{text-decoration:none;color:inherit}
+.ax-root .ax-card-desc{font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ax-root .ax-card-static{cursor:default}
+.ax-root .ax-card-static:hover{box-shadow:none;transform:none}
+.ax-root .ax-search-message{text-align:center;padding:48px 20px;border:1px dashed var(--line);border-radius:16px;background:var(--card)}
+.ax-root .ax-search-message h3{font-size:22px;margin-bottom:8px}
+.ax-root .ax-search-message p{color:var(--mute);margin-bottom:20px}
 
 /* hero stats */
 .ax-root .ax-stats{display:flex;gap:44px;flex-wrap:wrap;margin-top:40px}
@@ -780,6 +796,53 @@ function HomeCardMedia({ item, activeLabel }) {
   );
 }
 
+function SearchResultCard({ item }) {
+  const content = (
+    <>
+      <div className="ax-card-img">
+        {item.image ? (
+          <img
+            src={optimizeImage(item.image, IMG_WIDTH.card)}
+            srcSet={imageSrcSet(item.image)}
+            sizes="(max-width: 640px) 90vw, (max-width: 1100px) 45vw, 340px"
+            alt={item.title}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <div className="ph">{item.category || "AxxSpace"}</div>
+        )}
+        <span className="ax-chip">{item.category || "Verified"}</span>
+      </div>
+      <div className="ax-card-body">
+        <span className="ax-card-cat">{item.location}</span>
+        <h3>{item.title}</h3>
+        {item.description && <span className="ax-card-desc">{item.description}</span>}
+        <div className="ax-card-foot">{item.price || "Contact for pricing"}</div>
+      </div>
+    </>
+  );
+
+  if (item.href) {
+    return <Link className="ax-card ax-search-card" to={item.href}>{content}</Link>;
+  }
+
+  if (item.bookingUrl) {
+    return (
+      <a className="ax-card ax-search-card" href={item.bookingUrl} target="_blank" rel="noopener noreferrer">
+        {content}
+      </a>
+    );
+  }
+
+  const phone = String(item.phone || "").replace(/[^\d+]/g, "");
+  if (phone) {
+    return <a className="ax-card ax-search-card" href={`tel:${phone}`}>{content}</a>;
+  }
+
+  return <div className="ax-card ax-card-static">{content}</div>;
+}
+
 const Icon = ({ children, size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
     strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
@@ -898,6 +961,12 @@ export default function HomePro() {
 
   /* ── HERO SEARCH ── */
   const [query, setQuery] = useState("");
+  const [searchedQuery, setSearchedQuery] = useState("");
+  const [searchResults, setSearchResults] = useState(null);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState("");
+  const searchRequestRef = useRef(0);
+  const searchResultsRef = useRef(null);
   const [heroIdx, setHeroIdx] = useState(0);
 
   /* ── HERO VIDEO: start it only after the page is interactive ── */
@@ -1009,12 +1078,47 @@ export default function HomePro() {
     navigate("/upload");
   };
 
+  const runSearch = async (value) => {
+    const q = value.trim();
+    if (!q) return;
+
+    const requestId = ++searchRequestRef.current;
+    setSearchedQuery(q);
+    setSearchResults(null);
+    setSearchError("");
+    setSearchLoading(true);
+
+    try {
+      const response = await API.get("/search", { params: { q } });
+      if (requestId !== searchRequestRef.current) return;
+      setSearchResults(response.data);
+      requestAnimationFrame(() => {
+        searchResultsRef.current?.scrollIntoView({
+          behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          block: "start",
+        });
+      });
+    } catch (error) {
+      if (requestId !== searchRequestRef.current) return;
+      setSearchError(error.response?.data?.error || "Search is unavailable right now. Please try again.");
+    } finally {
+      if (requestId === searchRequestRef.current) setSearchLoading(false);
+    }
+  };
+
   const handleHeroSearch = (e) => {
     e.preventDefault();
-    const params = new URLSearchParams();
-    const q = query.trim();
-    if (q) params.set("search", q);
-    navigate(`/listings${params.toString() ? `?${params}` : ""}`);
+    runSearch(query);
+  };
+
+  const clearSearch = () => {
+    searchRequestRef.current += 1;
+    setQuery("");
+    setSearchedQuery("");
+    setSearchResults(null);
+    setSearchError("");
+    setSearchLoading(false);
+    document.getElementById("hero-query")?.focus();
   };
 
   /* Rotate the hero preview card through live listings */
@@ -1030,6 +1134,10 @@ export default function HomePro() {
     [featured, activeTab]
   );
   const activeMeta = TABS.find((t) => t.id === activeTab);
+  const searchGroups = useMemo(
+    () => (searchResults?.groups || []).filter((group) => group.items?.length),
+    [searchResults]
+  );
   const bannerAds = ads.filter((a) => a.placement !== "feed");
   const feedAds = ads.filter((a) => a.placement === "feed");
   const banner = bannerAds.length ? bannerAds[adIdx % bannerAds.length] : null;
@@ -1158,7 +1266,6 @@ export default function HomePro() {
               <div className="ax-hero-card-body">
                 <strong>{heroPreview?.title || "Verified homes and stays"}</strong>
                 <span>{heroPreview?.loc || "Across all 47 counties"}</span>
-                {heroPreview?.listingId && <span>{heroPreview.listingId}</span>}
                 <span className="ax-price">{heroPreview?.price || "Direct owner prices"}</span>
               </div>
             </div>
@@ -1174,23 +1281,73 @@ export default function HomePro() {
             </div>
           </div>
 
-          <form className="ax-search" onSubmit={handleHeroSearch}>
+          <form className="ax-search" onSubmit={handleHeroSearch} role="search">
             <div className="ax-search-body single">
               <div className="ax-field">
-                <label htmlFor="hero-query">What are you looking for?</label>
-                <input id="hero-query" type="search" value={query}
-                  placeholder="Search rentals, stays, items for sale…"
+                <label htmlFor="hero-query">Search all of AxxSpace</label>
+                <input id="hero-query" type="search" value={query} required maxLength={100}
+                  placeholder="Try a name, location or listing ID"
                   onChange={(e) => setQuery(e.target.value)} />
               </div>
 
-              <button className="ax-btn ax-shine" type="submit">
-                Search
+              <button className="ax-btn ax-shine" type="submit" disabled={searchLoading}>
+                {searchLoading ? "Searching…" : "Search"}
                 <Icon size={17}><path d="M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.3-4.3" /></Icon>
               </button>
             </div>
+            <small className="ax-search-hint">Search rentals, stays, businesses, QuickSales, tourism, agents and AxxJunks.</small>
           </form>
         </div>
       </header>
+
+      {searchedQuery && (
+        <section className="ax-section ax-search-results" ref={searchResultsRef} aria-labelledby="search-results-title">
+          <div className="ax-wrap">
+            <div className="ax-sec-head">
+              <div>
+                <span className="ax-eyebrow">AxxSpace search</span>
+                <h2 id="search-results-title">Results for “{searchedQuery}”</h2>
+              </div>
+              <button className="ax-btn ghost" type="button" onClick={clearSearch}>Clear search</button>
+            </div>
+
+            {searchLoading ? (
+              <div className="ax-grid" role="status" aria-label="Loading search results">
+                {[0, 1, 2, 3].map((i) => <div key={i} className="ax-skel" />)}
+              </div>
+            ) : searchError ? (
+              <div className="ax-search-message" role="alert">
+                <h3>Search could not be completed</h3>
+                <p>{searchError}</p>
+                <button className="ax-btn" type="button" onClick={() => runSearch(searchedQuery)}>Try again</button>
+              </div>
+            ) : searchGroups.length ? (
+              <>
+                <p className="ax-search-hint" role="status">{searchResults.total} results found</p>
+                {searchGroups.map((group) => (
+                  <div className="ax-search-group" key={group.id}>
+                    <div className="ax-search-group-head">
+                      <h3>{group.label}</h3>
+                      <span>{group.items.length} result{group.items.length === 1 ? "" : "s"}</span>
+                    </div>
+                    <div className="ax-grid">
+                      {group.items.map((item) => (
+                        <SearchResultCard key={`${item.type}-${item.id}`} item={item} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </>
+            ) : (
+              <div className="ax-search-message">
+                <h3>No matches found</h3>
+                <p>Try another name, location or listing ID.</p>
+                <button className="ax-btn" type="button" onClick={clearSearch}>Start a new search</button>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* ── FEATURED ── */}
       <section className="ax-section alt">
@@ -1246,7 +1403,6 @@ export default function HomePro() {
                     <span className="ax-card-cat">{it.cat}</span>
                     <h3>{it.title}</h3>
                     <span className="ax-card-loc">{it.loc}</span>
-                    {it.listingId && <span className="ax-card-loc">{it.listingId}</span>}
                     <div className="ax-card-foot">{it.price}</div>
                   </div>
                 </button>

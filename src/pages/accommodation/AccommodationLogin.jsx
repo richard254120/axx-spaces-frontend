@@ -383,9 +383,6 @@ export default function AccommodationLogin({ defaultTab }) {
           {alreadyLoggedIn && (
             <div className="acc-logged-in-banner">
               <span>Signed in as <strong>{currentUser?.name || currentUser?.email || "Host"}</strong></span>
-              {currentUser?.axxUserId && (
-                <span>AxxSpace ID: {currentUser.axxUserId}</span>
-              )}
               {currentUser?.agentListingId && (
                 <span>Agent Listing ID: {currentUser.agentListingId}</span>
               )}

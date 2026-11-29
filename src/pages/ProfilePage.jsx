@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import { ProfileAvatar } from "../features/profile";
 import { fetchUserProfile } from "../api/profile";
-import { normalizeRole, getDashboardPath } from "../utils/dashboardRoutes";
+import { normalizeRole, getDashboardPath, canDisplayOwnAxxUserId } from "../utils/dashboardRoutes";
 
 const API_BASE = import.meta.env.VITE_API_URL || "https://axx-spaces-backend-1.onrender.com/api";
 
@@ -11,6 +11,7 @@ export default function ProfilePage() {
   const { token, user, updateUser, logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const [profile, setProfile] = useState(user);
+  const showAxxUserId = canDisplayOwnAxxUserId(token, profile);
   const [loading, setLoading] = useState(!user);
   const [error, setError] = useState("");
   const [activityStats, setActivityStats] = useState({
@@ -197,7 +198,7 @@ export default function ProfilePage() {
               <p style={styles.userEmail}>{profile?.email}</p>
 
               <div style={styles.metaChips}>
-                {profile?.axxUserId && (
+                {showAxxUserId && (
                   <div style={styles.metaChip}>
                     <span>User ID: {profile.axxUserId}</span>
                   </div>

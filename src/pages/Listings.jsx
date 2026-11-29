@@ -1754,12 +1754,6 @@ Please contact me back with viewing details. Thank you!`;
                         </div>
 
                         <h4 className="agent-name">{agent.name}</h4>
-                        {(agent.axxUserId || agent.agentListingId) && (
-                          <div className="agent-public-ids">
-                            {agent.axxUserId && <span>AxxSpace ID: {agent.axxUserId}</span>}
-                            {agent.agentListingId && <span>Agent Listing ID: {agent.agentListingId}</span>}
-                          </div>
-                        )}
                         <div className="agent-county-pill">
                           <IconMapPin size={12} />
                           <span>{agent.agentProfile?.county || agent.county || "Kenya"}</span>
@@ -1819,8 +1813,6 @@ Please contact me back with viewing details. Thank you!`;
                   <h3 className="selected-campus-name">Properties by {selectedAgent.name}</h3>
                   <p className="selected-campus-meta">
                     <IconMapPin size={13} /> {selectedAgent.agentProfile?.county || "Kenya"} · Phone: {selectedAgent.agentProfile?.phone || selectedAgent.phone}
-                    {selectedAgent.axxUserId && <> · AxxSpace ID: {selectedAgent.axxUserId}</>}
-                    {selectedAgent.agentListingId && <> · Agent Listing ID: {selectedAgent.agentListingId}</>}
                   </p>
                 </div>
                 <button
@@ -1933,10 +1925,6 @@ Please contact me back with viewing details. Thank you!`;
 
                   {/* Property Title */}
                   <h3 className="card-property-title">{property.title}</h3>
-                  {property.listingId && (
-                    <div className="card-listing-id">Listing ID: {property.listingId}</div>
-                  )}
-
                   {/* Specifications Icons Bar */}
                   <div className="card-specs-bar">
                     <div className="spec-item" title="Bedrooms">
@@ -2223,9 +2211,6 @@ Please contact me back with viewing details. Thank you!`;
                     <span className="location-pin-chip">
                       <IconMapPin size={13} /> {selectedProperty.county} · {selectedProperty.location}
                     </span>
-                    {selectedProperty.listingId && (
-                      <span className="views-counter-chip">Listing ID: {selectedProperty.listingId}</span>
-                    )}
                     <span className="views-counter-chip">
                       <IconEye size={13} /> {selectedProperty.views || 1} Views
                     </span>
@@ -2378,9 +2363,6 @@ Please contact me back with viewing details. Thank you!`;
                       <p className="landlord-phone-num">
                         {selectedProperty.owner?.phone || selectedProperty.phone || "Direct Phone Listed"}
                       </p>
-                      {selectedProperty.owner?.axxUserId && (
-                        <p className="landlord-public-id">Owner AxxSpace ID: {selectedProperty.owner.axxUserId}</p>
-                      )}
                     </div>
 
                     {selectedProperty.assignedAgent && (
@@ -2388,12 +2370,6 @@ Please contact me back with viewing details. Thank you!`;
                         <span className="agent-badge-lbl">ASSIGNED AGENT</span>
                         <div className="agent-badge-name">{selectedProperty.assignedAgent?.name}</div>
                         <div className="agent-badge-phone">{selectedProperty.assignedAgent?.phone}</div>
-                        {selectedProperty.assignedAgent?.axxUserId && (
-                          <div className="agent-badge-id">AxxSpace ID: {selectedProperty.assignedAgent.axxUserId}</div>
-                        )}
-                        {selectedProperty.assignedAgent?.agentListingId && (
-                          <div className="agent-badge-id">Agent Listing ID: {selectedProperty.assignedAgent.agentListingId}</div>
-                        )}
                       </div>
                     )}
                   </div>
@@ -3756,14 +3732,6 @@ const css = `
     overflow: hidden;
   }
 
-  .card-listing-id {
-    margin: -6px 0 12px;
-    color: #64748B;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-  }
-
   .card-specs-bar {
     display: flex;
     align-items: center;
@@ -4686,12 +4654,6 @@ const css = `
   .landlord-phone-num {
     color: #64748B;
     font-size: 0.88rem;
-  }
-  .landlord-public-id {
-    margin: 2px 0 0;
-    color: #64748B;
-    font-size: 0.78rem;
-    font-weight: 600;
   }
 
   .assigned-agent-badge-box {

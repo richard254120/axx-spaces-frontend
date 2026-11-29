@@ -15,6 +15,7 @@ import SubscriptionPlansModal from "../../components/monetization/SubscriptionPl
 import DashboardShell from "../../components/dashboard/DashboardShell";
 import DashIcon from "../../components/dashboard/DashIcon";
 import useChatUnread from "../../hooks/useChatUnread";
+import { canDisplayOwnAxxUserId } from "../../utils/dashboardRoutes";
 
 const API_BASE = import.meta.env.VITE_API_URL || "https://axx-spaces-backend-1.onrender.com/api";
 
@@ -25,6 +26,7 @@ export default function ProviderDashboard() {
   const chatUnread = useChatUnread();
 
   const user = profile?.user || authUser;
+  const showAxxUserId = canDisplayOwnAxxUserId(token, user);
   const stats = profile?.stats;
   const listings = profile?.listings || [];
 
@@ -251,9 +253,9 @@ export default function ProviderDashboard() {
           <h1 style={styles.heroTitle}>
             {getGreeting()}, <span style={styles.titleGradient}>{displayName.split(" ")[0]}</span>!
           </h1>
-          {(user?.axxUserId || user?.agentListingId) && (
+          {(showAxxUserId || user?.agentListingId) && (
             <div style={styles.hostIdentityRow}>
-              {user.axxUserId && <span>AxxSpace ID: {user.axxUserId}</span>}
+              {showAxxUserId && <span>AxxSpace ID: {user.axxUserId}</span>}
               {user.agentListingId && <span>Agent Listing ID: {user.agentListingId}</span>}
             </div>
           )}
@@ -381,9 +383,6 @@ export default function ProviderDashboard() {
                       <div style={styles.agentName}>{req.agent?.name || "Agent"}</div>
                       <div style={styles.agentMeta}>{req.agent?.email}</div>
                       {req.agent?.phone && <div style={styles.agentMeta}>📞 {req.agent.phone}</div>}
-                      {req.agent?.axxUserId && (
-                        <div style={styles.agentMeta}>AxxSpace ID: {req.agent.axxUserId}</div>
-                      )}
                       {req.agent?.agentListingId && (
                         <div style={styles.agentMeta}>Agent Listing ID: {req.agent.agentListingId}</div>
                       )}

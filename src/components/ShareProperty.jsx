@@ -14,7 +14,6 @@ export default function ShareProperty({ property }) {
   const shareText =
     ` Check out this property on Axxspace!\n\n` +
     `*${property.title}*\n` +
-    (property.listingId ? ` Listing ID: ${property.listingId}\n` : "") +
     ` ${property.county} - ${property.location}\n` +
     ` KES ${property.price?.toLocaleString()}/month\n` +
     ` ${property.bedrooms} Bed |  ${property.bathrooms} Bath\n` +
@@ -50,7 +49,7 @@ export default function ShareProperty({ property }) {
     if (navigator.share) {
       navigator.share({
         title: property.title,
-        text: `Check out this property on Axxspace — ${property.title} in ${property.county}${property.listingId ? ` · Listing ID: ${property.listingId}` : ""}`,
+        text: `Check out this property on Axxspace — ${property.title} in ${property.county}`,
         url: shareUrl,
       });
     } else {
@@ -61,9 +60,6 @@ export default function ShareProperty({ property }) {
   return (
     <div style={s.wrap}>
       <p style={s.label}> Share this property</p>
-      {property.listingId && (
-        <p style={s.meta}>Listing ID: {property.listingId}</p>
-      )}
       <div style={s.row}>
         {/* WhatsApp share */}
         <button style={{ ...s.btn, ...s.waBtn }} onClick={handleWhatsApp}>
@@ -101,12 +97,6 @@ const s = {
     margin: "0 0 12px",
     color: "#94a3b8",
     fontSize: "13px",
-    fontWeight: 600,
-  },
-  meta: {
-    margin: "0 0 12px",
-    color: "#94a3b8",
-    fontSize: "12px",
     fontWeight: 600,
   },
   row: {

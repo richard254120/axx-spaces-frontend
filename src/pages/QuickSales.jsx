@@ -810,10 +810,6 @@ export default function QuickSales() {
                     <h3 className="card-item-title" title={item.title}>
                       {item.title}
                     </h3>
-                    {item.listingId && (
-                      <p className="card-public-id">Listing ID: <span>{item.listingId}</span></p>
-                    )}
-
                     {/* Price & Deal Row */}
                     <div className="card-price-row">
                       <div className="price-tag-wrap">
@@ -849,9 +845,6 @@ export default function QuickSales() {
                         </div>
                         <div className="seller-meta">
                           <span className="seller-name">{item.sellerName}</span>
-                          {item.seller?.axxUserId && (
-                            <span className="seller-public-id">AxxSpace ID: {item.seller.axxUserId}</span>
-                          )}
                           <span className="seller-verified-tag">
                             <IconShieldCheck size={11} /> Verified Seller
                           </span>
@@ -1005,10 +998,6 @@ export default function QuickSales() {
               </div>
 
               <h2 className="modal-item-title">{selected.title}</h2>
-              {selected.listingId && (
-                <p className="modal-public-id">Listing ID: <span>{selected.listingId}</span></p>
-              )}
-
               <p className="modal-location-text">
                 <IconMapPin size={14} className="location-pin-icon" />
                 <span>{selected.location}, {selected.county}</span>
@@ -1063,9 +1052,6 @@ export default function QuickSales() {
                   </div>
                   <div>
                     <h4 className="modal-seller-name">{selected.sellerName || "Verified Seller"}</h4>
-                    {selected.seller?.axxUserId && (
-                      <p className="modal-seller-id">AxxSpace ID: {selected.seller.axxUserId}</p>
-                    )}
                     <p className="modal-seller-sub">
                       Based in {selected.location}, {selected.county}
                     </p>
@@ -1944,18 +1930,6 @@ const css = `
     overflow: hidden;
   }
 
-  .card-public-id {
-    color: var(--text-muted);
-    font-size: 0.72rem;
-    font-weight: 600;
-    margin: 0 0 12px;
-  }
-  .card-public-id span {
-    color: var(--brand-red);
-    font-family: monospace;
-    font-weight: 800;
-  }
-
   .card-price-row {
     display: flex;
     align-items: center;
@@ -2062,12 +2036,6 @@ const css = `
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .seller-public-id {
-    color: #64748B;
-    font-family: monospace;
-    font-size: 0.68rem;
-    font-weight: 700;
   }
   .seller-verified-tag {
     font-size: 0.68rem;
@@ -2335,18 +2303,6 @@ const css = `
     margin-bottom: 8px;
   }
 
-  .modal-public-id {
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    margin-bottom: 12px;
-  }
-  .modal-public-id span {
-    color: var(--brand-red);
-    font-family: monospace;
-    font-weight: 800;
-  }
-
   .modal-location-text {
     display: flex;
     align-items: center;
@@ -2452,12 +2408,6 @@ const css = `
   .modal-seller-sub {
     font-size: 0.8rem;
     color: #64748B;
-  }
-  .modal-seller-id {
-    color: #64748B;
-    font-family: monospace;
-    font-size: 0.75rem;
-    font-weight: 700;
   }
 
   .modal-contact-grid {

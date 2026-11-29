@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import API from "../api/api";
 import PhoneInput from "../components/PhoneInput";
 import { AuthContext } from "../context/AuthContext";
+import { canDisplayOwnAxxUserId } from "../utils/dashboardRoutes";
 
 /* ── Multi-select dropdown component ── */
 function MultiSelectDropdown({ options, selected, onChange }) {
@@ -636,7 +637,8 @@ export default function BusinessForm() {
   const navigate = useNavigate();
   const { id } = useParams();
   const isEditing = !!id;
-  const { user } = useContext(AuthContext);
+  const { user, token } = useContext(AuthContext);
+  const showAxxUserId = canDisplayOwnAxxUserId(token, user);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -1170,7 +1172,7 @@ export default function BusinessForm() {
               required
               placeholder="Enter your name or company name"
             />
-            {user?.axxUserId && (
+            {showAxxUserId && (
               <p style={styles.identityPublicId}>
                 AxxSpace ID: <strong style={styles.identityPublicIdStrong}>{user.axxUserId}</strong>
               </p>

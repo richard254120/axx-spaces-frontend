@@ -861,10 +861,6 @@ export default function AxxBiashara() {
                     <h3 className="card-business-title" title={biz.name}>
                       {biz.name}
                     </h3>
-                    {biz.listingId && (
-                      <p className="card-public-id">Listing ID: <span>{biz.listingId}</span></p>
-                    )}
-
                     {/* Rating & Reviews */}
                     <div className="card-rating-row">
                       {biz.rating > 0 ? (
@@ -1044,7 +1040,6 @@ export default function AxxBiashara() {
                         <div className="compare-card-title">{biz.name}</div>
                       </div>
                       {[
-                        ...(biz.listingId ? [["Listing ID", biz.listingId]] : []),
                         ["Category", biz.categories?.join(", ") || biz.category || "—"],
                         ["Location", `${biz.location?.town ? biz.location.town + ", " : ""}${biz.location?.county || "Kenya"}`],
                         ["Rating", ratingNum > 0 ? (
@@ -1956,18 +1951,6 @@ const css = `
     -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
-  }
-
-  .card-public-id {
-    color: var(--text-muted);
-    font-size: 0.72rem;
-    font-weight: 600;
-    margin: 0 0 10px;
-  }
-  .card-public-id span {
-    color: var(--brand-red);
-    font-family: monospace;
-    font-weight: 800;
   }
 
   .card-rating-row {

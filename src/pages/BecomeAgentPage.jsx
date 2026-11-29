@@ -235,9 +235,6 @@ export default function BecomeAgentPage() {
         {success && (
           <div style={s.success}>
             <div>{success}</div>
-            {applicationResult?.axxUserId && (
-              <div style={{ marginTop: "6px", fontWeight: 700 }}>AxxSpace ID: {applicationResult.axxUserId}</div>
-            )}
             {applicationResult?.agentListingId && (
               <div style={{ marginTop: "4px", fontWeight: 700 }}>Agent ID: {applicationResult.agentListingId}</div>
             )}

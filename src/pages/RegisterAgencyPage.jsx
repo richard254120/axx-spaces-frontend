@@ -240,9 +240,6 @@ export default function RegisterAgencyPage() {
             {registeredAgency?.listingId && (
               <div style={{ marginTop: "6px", fontWeight: 700 }}>Agency Listing ID: {registeredAgency.listingId}</div>
             )}
-            {registeredAgency?.adminAxxUserId && (
-              <div style={{ marginTop: "4px", fontWeight: 700 }}>Admin AxxSpace ID: {registeredAgency.adminAxxUserId}</div>
-            )}
             {registeredAgency?.adminAgentListingId && (
               <div style={{ marginTop: "4px", fontWeight: 700 }}>Admin Agent ID: {registeredAgency.adminAgentListingId}</div>
             )}

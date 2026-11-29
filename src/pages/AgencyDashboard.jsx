@@ -365,11 +365,6 @@ export default function AgencyDashboard() {
                     <tr key={agent._id} style={s.tr}>
                       <td style={s.td}>
                         <div style={{ fontWeight: 600 }}>{agent.name}</div>
-                        {agent.axxUserId && (
-                          <div style={{ fontSize: "11px", color: "#6b7280", marginTop: "4px" }}>
-                            AxxSpace ID: {agent.axxUserId}
-                          </div>
-                        )}
                         {agent.agentListingId && (
                           <div style={{ fontSize: "11px", color: "#6b7280", marginTop: "2px" }}>
                             Agent ID: {agent.agentListingId}

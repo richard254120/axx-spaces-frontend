@@ -482,9 +482,6 @@ function QuickSalesComposer({ onClose, onItemCreated }) {
                   </p>
                   <p className="qsp-preview-seller">
                     Sold by {form.sellerName.trim() || user?.name || "you"}
-                    {user?.axxUserId && (
-                      <span style={{ color: "#64748b", fontWeight: 600 }}>{` · AxxSpace ID: ${user.axxUserId}`}</span>
-                    )}
                   </p>
                 </div>
               </article>
@@ -539,9 +536,6 @@ function QuickSalesComposer({ onClose, onItemCreated }) {
                 {gateKind === "role" && (
                   <div className="qsp-account-chip">
                     Signed in as <strong>{user?.name || user?.email || "your account"}</strong>
-                    {user?.axxUserId && (
-                      <span className="qsp-role-tag">AxxSpace ID: {user.axxUserId}</span>
-                    )}
                     <span className="qsp-role-tag">{user?.role || "guest"}</span>
                   </div>
                 )}

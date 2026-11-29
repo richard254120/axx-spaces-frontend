@@ -225,11 +225,6 @@ export default function PropertyCard({ property: p, onOpen }) {
       <div style={{ padding: "14px" }}>
         <div style={{ fontSize: "10px", color: "#6b7280", textTransform: "uppercase", fontWeight: 700, letterSpacing: "0.08em", marginBottom: "4px" }}>{categoryText}</div>
         <h3 style={{ fontSize: "14px", fontWeight: 800, color: "#1f2937", margin: "0 0 4px", lineHeight: 1.3 }}>{p.name}</h3>
-        {p.listingId && (
-          <div style={{ fontSize: "10px", color: "#6b7280", fontFamily: "monospace", marginBottom: "4px" }}>
-            Listing ID: {p.listingId}
-          </div>
-        )}
         <div style={{ fontSize: "12px", color: "#6b7280", marginBottom: "8px" }}> {locationText}</div>
 
         {/* Verification Badges */}
@@ -247,11 +242,6 @@ export default function PropertyCard({ property: p, onOpen }) {
               </svg>
               <span style={{ fontSize: 10, fontWeight: 600, color: "#0ea5e9" }}>Verified Owner</span>
             </div>
-            {p.owner?.axxUserId && (
-              <div style={{ fontSize: "9px", fontFamily: "monospace", color: "#64748b", marginBottom: "6px" }}>
-                Host ID: {p.owner.axxUserId}
-              </div>
-            )}
             <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
               {p.owner.verificationBadges.map((badge, bIdx) => {
                 const badgeId = typeof badge === "string" ? badge : badge?.type;

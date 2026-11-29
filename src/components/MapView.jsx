@@ -155,9 +155,6 @@ export default function MapView({ properties = [] }) {
                 <div style={S.cardBody}>
                   <div style={S.cardPrice}>{FMT(p.price)}<span style={S.perMo}>/mo</span></div>
                   <div style={S.cardName}>{p.title}</div>
-                  {p.listingId && (
-                    <div style={S.cardListingId}>Listing ID: {p.listingId}</div>
-                  )}
                   <div style={S.cardMeta}>
                     <span> {p.county}</span>
                     <span> {p.bedrooms}bd</span>
@@ -225,9 +222,6 @@ export default function MapView({ properties = [] }) {
                                          color: "#94a3b8" }}>/mo</span>
                         </div>
                         <div style={S.popupTitle}>{p.title}</div>
-                        {p.listingId && (
-                          <div style={S.popupMeta}>Listing ID: {p.listingId}</div>
-                        )}
                         <div style={S.popupMeta}>
                            {p.location}, {p.county}
                         </div>
@@ -350,8 +344,6 @@ const S = {
   perMo:     { fontSize: 10, fontWeight: 400, color: MUTED },
   cardName:  { fontSize: 11, color: "#cbd5e1", overflow: "hidden",
                textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 1 },
-  cardListingId: { fontSize: 9, color: MUTED, marginTop: 3,
-                   overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   cardMeta:  { display: "flex", gap: 6, marginTop: 3, fontSize: 10, color: MUTED,
                flexWrap: "wrap" },
   cardFooter:{ display: "flex", alignItems: "center", gap: 5, marginTop: 4 },

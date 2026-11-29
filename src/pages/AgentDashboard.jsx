@@ -6,6 +6,7 @@ import QRGeneratorModal from "../components/QRGeneratorModal";
 import AgentQRPosterModal from "../components/AgentQRPosterModal";
 import BoostListingModal from "../components/monetization/BoostListingModal";
 import useChatUnread from "../hooks/useChatUnread";
+import { canDisplayOwnAxxUserId } from "../utils/dashboardRoutes";
 
 const API_BASE = import.meta.env.VITE_API_URL || "https://axx-spaces-backend-1.onrender.com/api";
 
@@ -532,6 +533,7 @@ const s = {
 export default function AgentDashboard() {
   const navigate = useNavigate();
   const { user, token, logout, updateUser } = useContext(AuthContext);
+  const showAxxUserId = canDisplayOwnAxxUserId(token, user);
   const chatUnread = useChatUnread();
   const [activeTab, setActiveTab] = useState("houses");
   const [myHouses, setMyHouses] = useState([]);
@@ -742,7 +744,6 @@ export default function AgentDashboard() {
       navigate("/agent/login");
       return;
     }
-    console.log("[Mount] AgentDashboard mounted for user:", user._id);
     
     loadData();
     loadPackages();
@@ -782,7 +783,7 @@ export default function AgentDashboard() {
           setMyHouses(Array.isArray(housesData) ? housesData : []);
         }
       } catch (err) {
-        console.error("Error loading agent houses:", err);
+        console.error("Error loading agent houses:", err.message);
       }
 
       // Load my posted accommodations (agents can list hotels, guesthouses, Airbnb-style stays)
@@ -795,10 +796,10 @@ export default function AgentDashboard() {
           setMyAccommodations(Array.isArray(accData) ? accData : []);
         }
       } catch (err) {
-        console.error("Error loading agent accommodations:", err);
+        console.error("Error loading agent accommodations:", err.message);
       }
     } catch (error) {
-      console.error("Error loading data:", error);
+      console.error("Error loading data:", error.message);
     } finally {
       setLoading(false);
     }
@@ -812,7 +813,7 @@ export default function AgentDashboard() {
         setPackages(data);
       }
     } catch (err) {
-      console.error("Error loading packages:", err);
+      console.error("Error loading packages:", err.message);
     }
   };
 
@@ -847,7 +848,7 @@ export default function AgentDashboard() {
         }
       }
     } catch (err) {
-      console.error("Error loading my package:", err);
+      console.error("Error loading my package:", err.message);
     }
   };
 
@@ -858,8 +859,6 @@ export default function AgentDashboard() {
       });
       if (res.ok) {
         const data = await res.json();
-        console.log("[Polling] Pending Purchase Data:", data);
-        
         // If approval detected (and we haven't already processed it for this approval)
         // AND there's no existing pending purchase (meaning it was just approved)
         if (!data.pendingPurchase && data.hasPending === false && !getApprovalProcessedFlag() && pendingPurchase) {
@@ -887,7 +886,7 @@ export default function AgentDashboard() {
         }
       }
     } catch (err) {
-      console.error("Error loading pending purchase:", err);
+      console.error("Error loading pending purchase:", err.message);
     }
   };
 
@@ -912,10 +911,10 @@ export default function AgentDashboard() {
       } else {
         const error = await res.json();
         addToast(error.error || "Failed to cancel pending purchase", "error");
-        console.error("Cancel error details:", error);
+        console.error("Cancel error details:", error.message);
       }
     } catch (err) {
-      console.error("Error cancelling pending purchase:", err);
+      console.error("Error cancelling pending purchase:", err.message);
       addToast("Failed to cancel pending purchase", "error");
     }
   };
@@ -928,13 +927,6 @@ export default function AgentDashboard() {
 
       if (res.ok) {
         const data = await res.json();
-        console.log("=== DEBUG PENDING PURCHASE ===");
-        console.log("Full data:", data);
-        console.log("Has pending purchase:", data.hasPendingPurchase);
-        console.log("Pending purchase:", data.pendingPurchase);
-        console.log("Full agent profile:", data.fullAgentProfile);
-        console.log("=== END DEBUG ===");
-
         const debugText = JSON.stringify(data, null, 2);
         alert(debugText);
 
@@ -946,11 +938,11 @@ export default function AgentDashboard() {
         });
       } else {
         const error = await res.json();
-        console.error("Debug error:", error);
+        console.error("Debug error:", error.message);
         alert("Debug error: " + JSON.stringify(error, null, 2));
       }
     } catch (err) {
-      console.error("Error debugging pending purchase:", err);
+      console.error("Error debugging pending purchase:", err.message);
       alert("Error: " + err.message);
     }
   };
@@ -996,7 +988,7 @@ export default function AgentDashboard() {
         addToast(error.error || "Failed to purchase package", "error");
       }
     } catch (err) {
-      console.error("Error purchasing package:", err);
+      console.error("Error purchasing package:", err.message);
       addToast("Failed to purchase package", "error");
     } finally {
       setPurchasingPackage(false);
@@ -1024,7 +1016,7 @@ export default function AgentDashboard() {
         addToast(data.error || data.message || "Failed to delete listing", "error");
       }
     } catch (err) {
-      console.error("Error deleting house:", err);
+      console.error("Error deleting house:", err.message);
       addToast("Network error while deleting house", "error");
     } finally {
       setDeleteLoading(null);
@@ -1046,7 +1038,7 @@ export default function AgentDashboard() {
         addToast(data.error || data.message || "Failed to delete accommodation", "error");
       }
     } catch (err) {
-      console.error("Error deleting accommodation:", err);
+      console.error("Error deleting accommodation:", err.message);
       addToast("Network error while deleting accommodation", "error");
     } finally {
       setAccDeleteLoading(null);
@@ -1110,7 +1102,7 @@ export default function AgentDashboard() {
         setProfilePicturePreview(null);
       }
     } catch (error) {
-      console.error('Error uploading profile picture:', error);
+      console.error('Error uploading profile picture:', error.message);
       addToast('Network error while uploading profile picture', 'error');
       setProfilePicturePreview(null);
     } finally {
@@ -1424,9 +1416,9 @@ export default function AgentDashboard() {
           </div>
           <div style={s.profileInfo}>
             <div style={{ ...s.profileName, fontSize: isMobile ? '18px' : '24px' }}>{user?.name || "Agent"}</div>
-            {(user?.axxUserId || user?.agentListingId) && (
+            {(showAxxUserId || user?.agentListingId) && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', margin: '2px 0 8px', fontSize: '12px', color: '#6b7280' }}>
-                {user?.axxUserId && <span><strong>AxxSpace ID:</strong> {user.axxUserId}</span>}
+                {showAxxUserId && <span><strong>AxxSpace ID:</strong> {user.axxUserId}</span>}
                 {user?.agentListingId && <span><strong>Agent ID:</strong> {user.agentListingId}</span>}
               </div>
             )}

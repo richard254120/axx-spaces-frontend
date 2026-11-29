@@ -7,37 +7,32 @@ const API = axios.create({
   timeout: 30000, // Add timeout to prevent hanging
 });
 
-// Add request interceptor for debugging and auth token
+// Add auth token and metadata-only request logging.
 API.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    console.log(` Main Frontend API Request: ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`, config.data);
+    console.log(` Main Frontend API Request: ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`);
     return config;
   },
   (error) => {
-    console.error("API Request Error:", error);
+    console.error("API Request Error:", error.message);
     return Promise.reject(error);
   }
 );
 
-// Add response interceptor for debugging
+// Never copy response bodies to the console: account and admin responses may
+// contain private user IDs or other personal data.
 API.interceptors.response.use(
-  (response) => {
-    console.log(` Main Frontend API Response: ${response.config.url}`, response.data);
-    return response;
-  },
+  (response) => response,
   (error) => {
-    console.error(" Main Frontend API Response Error:", error);
+    console.error(" Main Frontend API Response Error:", error.message);
     if (error.response) {
       console.error("Error status:", error.response.status);
-      console.error("Error data:", error.response.data);
     } else if (error.request) {
-      console.error("No response received:", error.request);
-    } else {
-      console.error("Error message:", error.message);
+      console.error("No response received");
     }
     return Promise.reject(error);
   }

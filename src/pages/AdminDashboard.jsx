@@ -3,12 +3,14 @@ import { AuthContext } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import API from "../api/api";
 import { getPricelistUrl } from "../utils/fileLinks";
+import { canDisplayOwnAxxUserId } from "../utils/dashboardRoutes";
 import QRGeneratorModal from "../components/QRGeneratorModal";
 import AdminPropertyImageModal from "../components/AdminPropertyImageModal";
 
 export default function AdminDashboard() {
   const { token, user } = useContext(AuthContext);
   const navigate = useNavigate();
+  const showAxxUserId = canDisplayOwnAxxUserId(token, user);
   const [pending, setPending] = useState([]);
   const [propertiesList, setPropertiesList] = useState([]);
   const [propertiesLoading, setPropertiesLoading] = useState(false);
@@ -200,7 +202,7 @@ export default function AdminDashboard() {
         })
       );
     } catch (err) {
-      console.error("Failed to load properties:", err);
+      console.error("Failed to load properties:", err.message);
     } finally {
       setPropertiesLoading(false);
     }
@@ -222,7 +224,7 @@ export default function AdminDashboard() {
       const res = await API.get("/accommodations", { params });
       setPendingAccommodations(res.data || []);
     } catch (err) {
-      console.error("Failed to load accommodations:", err);
+      console.error("Failed to load accommodations:", err.message);
     } finally {
       setAccommodationsLoading(false);
     }
@@ -261,7 +263,7 @@ export default function AdminDashboard() {
       const res = await API.get("/agents", { params });
       setAgents(res.data || []);
     } catch (err) {
-      console.error("Failed to load agents:", err);
+      console.error("Failed to load agents:", err.message);
     } finally {
       setAgentsLoading(false);
     }
@@ -296,7 +298,7 @@ export default function AdminDashboard() {
       const res = await API.get("/agents/all-packages");
       setAgentPackages(res.data || []);
     } catch (err) {
-      console.error("Failed to load agent packages:", err);
+      console.error("Failed to load agent packages:", err.message);
     } finally {
       setPackagesLoading(false);
     }
@@ -308,7 +310,7 @@ export default function AdminDashboard() {
       const res = await API.get("/agents/pending-purchases");
       setPendingPurchases(res.data || []);
     } catch (err) {
-      console.error("Failed to load pending purchases:", err);
+      console.error("Failed to load pending purchases:", err.message);
     } finally {
       setPendingPurchasesLoading(false);
     }
@@ -354,11 +356,12 @@ export default function AdminDashboard() {
     try {
       console.log("Loading pending payments...");
       const res = await API.get("/payment/pending-bank-payments");
-      console.log("Pending payments response:", res.data);
       setPendingPayments(res.data.pendingPayments || []);
     } catch (err) {
-      console.error("Failed to load pending payments:", err);
-      console.error("Error response:", err.response);
+      console.error("Failed to load pending payments:", err.message);
+      if (err.response) {
+        console.error("Error status:", err.response.status);
+      }
     } finally {
       setPaymentsLoading(false);
     }
@@ -389,11 +392,12 @@ export default function AdminDashboard() {
     try {
       console.log("Loading pending businesses...");
       const res = await API.get("/business/admin/pending");
-      console.log("Pending businesses response:", res.data);
       setPendingBusinesses(res.data.businesses || []);
     } catch (err) {
-      console.error("Failed to load pending businesses:", err);
-      console.error("Error response:", err.response);
+      console.error("Failed to load pending businesses:", err.message);
+      if (err.response) {
+        console.error("Error status:", err.response.status);
+      }
     } finally {
       setBusinessesLoading(false);
     }
@@ -427,11 +431,12 @@ export default function AdminDashboard() {
     try {
       console.log("Loading pending announcements...");
       const res = await API.get("/business/admin/announcements");
-      console.log("Pending announcements response:", res.data);
       setPendingAnnouncements(res.data.announcements || []);
     } catch (err) {
-      console.error("Failed to load pending announcements:", err);
-      console.error("Error response:", err.response);
+      console.error("Failed to load pending announcements:", err.message);
+      if (err.response) {
+        console.error("Error status:", err.response.status);
+      }
     } finally {
       setAnnouncementsLoading(false);
     }
@@ -459,11 +464,12 @@ export default function AdminDashboard() {
     try {
       console.log("Loading users...");
       const res = await API.get("/admin/users");
-      console.log("Users response:", res.data);
       setUsers(res.data.users || []);
     } catch (err) {
-      console.error("Failed to load users:", err);
-      console.error("Error response:", err.response);
+      console.error("Failed to load users:", err.message);
+      if (err.response) {
+        console.error("Error status:", err.response.status);
+      }
     } finally {
       setUsersLoading(false);
     }
@@ -489,7 +495,7 @@ export default function AdminDashboard() {
       const res = await API.get("/item-requests/admin");
       setRequests(res.data.requests || []);
     } catch (err) {
-      console.error("Failed to load requests:", err);
+      console.error("Failed to load requests:", err.message);
     } finally {
       setRequestsLoading(false);
     }
@@ -517,7 +523,7 @@ export default function AdminDashboard() {
         mpesa_consumer_secret: res.data.mpesa_consumer_secret || "",
       });
     } catch (err) {
-      console.error("Failed to load M-Pesa config:", err);
+      console.error("Failed to load M-Pesa config:", err.message);
     }
   };
 
@@ -526,7 +532,7 @@ export default function AdminDashboard() {
       const res = await API.get("/admin/stats");
       setStats(res.data);
     } catch (err) {
-      console.error("Failed to load stats:", err);
+      console.error("Failed to load stats:", err.message);
     }
   };
 
@@ -536,7 +542,7 @@ export default function AdminDashboard() {
       const res = await API.get("/admin/pending");
       setAllPending(res.data);
     } catch (err) {
-      console.error("Failed to load pending items:", err);
+      console.error("Failed to load pending items:", err.message);
     } finally {
       setLoading(false);
     }
@@ -569,7 +575,7 @@ export default function AdminDashboard() {
       const res = await API.get("/properties/admin/pending");
       setPending(res.data);
     } catch (err) {
-      console.error(" Failed to load pending properties", err);
+      console.error(" Failed to load pending properties", err.message);
     } finally {
       setLoading(false);
     }
@@ -580,7 +586,7 @@ export default function AdminDashboard() {
       const res = await API.get("/users/pending-tourism-providers");
       setPendingProviders(res.data);
     } catch (err) {
-      console.error(" Failed to load pending accommodation providers", err);
+      console.error(" Failed to load pending accommodation providers", err.message);
     }
   };
 
@@ -688,7 +694,7 @@ export default function AdminDashboard() {
             <span style={styles.userRoleBadge}>ADMIN</span>
             <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
               <span style={styles.userEmail}>{user?.name || user?.email?.split("@")[0] || "Admin"}</span>
-              {user?.axxUserId && (
+              {showAxxUserId && (
                 <span style={{ ...styles.userEmail, fontSize: "10px", color: "#94a3b8" }}>
                   User ID: {user.axxUserId}
                 </span>

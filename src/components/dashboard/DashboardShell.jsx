@@ -8,6 +8,7 @@ import {
   getWorkspaceBrand,
   isWorkspaceUser,
   resolveAuth,
+  canDisplayOwnAxxUserId,
 } from "../../utils/dashboardRoutes";
 import { DASH, withAlpha, getAccent } from "../../styles/dashboardTheme";
 import logo from "../../assets/image.png";
@@ -34,8 +35,9 @@ export default function DashboardShell({
   maxWidth = "1320px",
 }) {
   const authContext = useContext(AuthContext);
-  const { user } = resolveAuth(authContext, { preferSeller });
+  const { token, user } = resolveAuth(authContext, { preferSeller });
   const logout = authContext?.logout;
+  const showAxxUserId = canDisplayOwnAxxUserId(token, user);
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -145,7 +147,7 @@ export default function DashboardShell({
             <div style={S.userChip}>
               <span style={S.greeting}>{getGreeting()},</span>
               <span style={{ ...S.userName, color: effAccent }}>{user?.name || "Account"}</span>
-              {user?.axxUserId && (
+              {showAxxUserId && (
                 <span style={{ color: DASH.faint, fontSize: "10px", fontWeight: 700, letterSpacing: "0.04em" }}>
                   {user.axxUserId}
                 </span>

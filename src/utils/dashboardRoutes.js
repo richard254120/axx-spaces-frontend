@@ -32,6 +32,11 @@ export function normalizeRole(role) {
   return (role || "").toLowerCase().trim();
 }
 
+/** Private IDs may only be rendered from a signed-in, non-guest own session. */
+export function canDisplayOwnAxxUserId(token, user) {
+  return Boolean(token && user?.axxUserId && normalizeRole(user.role) !== "guest");
+}
+
 export function getDashboardPath(role) {
   const key = normalizeRole(role);
   if (key === "member" || key === "user") {

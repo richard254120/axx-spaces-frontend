@@ -107,17 +107,6 @@ export default function AgentCard({ agent, rentalId }) {
             )}
           </div>
 
-          {(agent.axxUserId || agent.agentListingId) && (
-            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-gray-600">
-              {agent.axxUserId && (
-                <p><span className="font-medium">AxxSpace ID:</span> {agent.axxUserId}</p>
-              )}
-              {agent.agentListingId && (
-                <p><span className="font-medium">Agent ID:</span> {agent.agentListingId}</p>
-              )}
-            </div>
-          )}
-
           {county && (
             <p className="text-sm text-gray-600 mt-1">
               <span className="font-medium">County:</span> {county}

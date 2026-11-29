@@ -10,12 +10,13 @@ import {
   getWorkspaceBrand,
   isWorkspaceUser,
   resolveAuth,
+  canDisplayOwnAxxUserId,
 } from "../utils/dashboardRoutes";
 import logo from "../assets/image.png";
 
 export default function AccountLayout({ children, preferSeller = false }) {
   const authContext = useContext(AuthContext);
-  const { user } = resolveAuth(authContext, { preferSeller });
+  const { token, user } = resolveAuth(authContext, { preferSeller });
   const logout = authContext?.logout;
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -39,6 +40,7 @@ export default function AccountLayout({ children, preferSeller = false }) {
   }
 
   const isActive = (path) => location.pathname.startsWith(path);
+  const showAxxUserId = canDisplayOwnAxxUserId(token, user);
 
   const handleLogout = () => {
     clearSellerSession();
@@ -88,7 +90,7 @@ export default function AccountLayout({ children, preferSeller = false }) {
           <div style={styles.userInfo}>
             <span style={styles.greetingText}>{getGreeting()}</span>
             <span style={styles.userName}>{user?.name}</span>
-            {user?.axxUserId && (
+            {showAxxUserId && (
               <span style={{ color: "#94a3b8", fontSize: "10px", fontWeight: 700, letterSpacing: "0.04em" }}>
                 {user.axxUserId}
               </span>

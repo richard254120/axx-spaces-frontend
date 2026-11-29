@@ -293,14 +293,11 @@ export default function AgentQRPosterModal({ isOpen, onClose, agent }) {
     qCtx.fillStyle = "#64748b";
     qCtx.font = "600 12px 'Inter', system-ui, sans-serif";
     qCtx.fillText("Scan to view availability and details", dlQr.width / 2, 396);
-    const agentIds = [
-      agent?.axxUserId && `AxxSpace ID: ${agent.axxUserId}`,
-      agent?.agentListingId && `Agent ID: ${agent.agentListingId}`,
-    ].filter(Boolean).join("   ·   ");
-    if (agentIds) {
-      fitFontSize(qCtx, agentIds, 330, 11, "700");
+    const agentListingId = agent?.agentListingId && `Agent ID: ${agent.agentListingId}`;
+    if (agentListingId) {
+      fitFontSize(qCtx, agentListingId, 330, 11, "700");
       qCtx.fillStyle = NAVY;
-      qCtx.fillText(agentIds, dlQr.width / 2, 416);
+      qCtx.fillText(agentListingId, dlQr.width / 2, 416);
     }
 
     // ── High-res poster (rendered at 2× for print) ──
@@ -396,13 +393,10 @@ export default function AgentQRPosterModal({ isOpen, onClose, agent }) {
     ctx.fillStyle = NAVY;
     fitFontSize(ctx, agentName, 500, 22, "800");
     ctx.fillText(agentName, cx, 746);
-    const posterAgentIds = [
-      agent?.axxUserId && `AxxSpace ID: ${agent.axxUserId}`,
-      agent?.agentListingId && `Agent ID: ${agent.agentListingId}`,
-    ].filter(Boolean).join("   ·   ");
-    if (posterAgentIds) {
-      fitFontSize(ctx, posterAgentIds, 420, 15, "700");
-      ctx.fillText(posterAgentIds, cx, 772);
+    const agentListingId = agent?.agentListingId && `Agent ID: ${agent.agentListingId}`;
+    if (agentListingId) {
+      fitFontSize(ctx, agentListingId, 420, 15, "700");
+      ctx.fillText(agentListingId, cx, 772);
     }
     ctx.restore();
 
@@ -465,7 +459,6 @@ export default function AgentQRPosterModal({ isOpen, onClose, agent }) {
             <p style={ms.subtitle}>
               {[
                 agent?.name || agent?.username || "Agent",
-                agent?.axxUserId && `AxxSpace ID: ${agent.axxUserId}`,
                 agent?.agentListingId && `Agent ID: ${agent.agentListingId}`,
               ].filter(Boolean).join(" · ")}
             </p>

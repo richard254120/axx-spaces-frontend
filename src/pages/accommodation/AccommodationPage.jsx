@@ -419,10 +419,9 @@ export default function AccommodationPage() {
                 >
                   Host Dashboard
                 </button>
-                {(user.axxUserId || user.agentListingId) && (
+                {user.agentListingId && (
                   <div className="user-nav-identity">
-                    {user.axxUserId && <span title="AxxSpace ID">{user.axxUserId}</span>}
-                    {user.agentListingId && <span title="Agent Listing ID">{user.agentListingId}</span>}
+                    <span title="Agent Listing ID">{user.agentListingId}</span>
                   </div>
                 )}
                 <div className="user-avatar-circle" title={user.name || "Host"}>
@@ -596,10 +595,9 @@ export default function AccommodationPage() {
             <div className="mobile-menu-auth-group">
               {isHostUser ? (
                 <>
-                  {(user.axxUserId || user.agentListingId) && (
+                  {user.agentListingId && (
                     <div className="mobile-host-public-ids">
-                      {user.axxUserId && <span>AxxSpace ID: {user.axxUserId}</span>}
-                      {user.agentListingId && <span>Agent Listing ID: {user.agentListingId}</span>}
+                      <span>Agent Listing ID: {user.agentListingId}</span>
                     </div>
                   )}
                   <button
@@ -1210,13 +1208,6 @@ export default function AccommodationPage() {
 
                     {/* Property Title */}
                     <h3 className="card-property-title">{prop.name}</h3>
-
-                    {(prop.listingId || prop.owner?.axxUserId) && (
-                      <div className="card-public-ids">
-                        {prop.listingId && <span>Listing ID: {prop.listingId}</span>}
-                        {prop.owner?.axxUserId && <span>Host ID: {prop.owner.axxUserId}</span>}
-                      </div>
-                    )}
 
                     {/* Amenities Chips */}
                     <div className="card-amenities-row">
@@ -1844,9 +1835,6 @@ export default function AccommodationPage() {
                         <div style={{ fontWeight: 800, fontSize: "13px", color: "var(--navy-ink)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                           {p.name}
                         </div>
-                        {p.listingId && (
-                          <div className="wishlist-public-id">Listing ID: {p.listingId}</div>
-                        )}
                         <div style={{ fontSize: "11px", color: "#64748B" }}>{p.location}</div>
                         <div style={{ fontWeight: 800, color: "var(--brand-red)", fontSize: "13px", marginTop: "2px" }}>
                           KSh {(p.price || p.basePrice || 0).toLocaleString()} / night
@@ -3173,16 +3161,6 @@ const css = `
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .card-public-ids {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    margin: -4px 0 10px;
-    color: #64748B;
-    font-family: monospace;
-    font-size: 10px;
-    font-weight: 700;
-  }
 
   .card-amenities-row {
     display: flex;
@@ -4243,13 +4221,6 @@ const css = `
     height: 56px;
     border-radius: 8px;
     object-fit: cover;
-  }
-  .wishlist-public-id {
-    margin-top: 3px;
-    color: #64748B;
-    font-family: monospace;
-    font-size: 10px;
-    font-weight: 700;
   }
   .wishlist-remove-btn {
     background: transparent;

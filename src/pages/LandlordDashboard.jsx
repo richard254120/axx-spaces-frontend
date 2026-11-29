@@ -673,7 +673,6 @@ export default function LandlordDashboard() {
                         <div style={{ fontSize: "15px", fontWeight: 700, color: "#1f2937" }}>{request.agent?.name}</div>
                         <div style={{ fontSize: "12px", color: "#6b7280" }}>{request.agent?.email}</div>
                         {request.agent?.phone && <div style={{ fontSize: "12px", color: "#6b7280" }}>Tel: {request.agent.phone}</div>}
-                        {request.agent?.axxUserId && <div style={{ fontSize: "12px", color: "#6b7280" }}>AxxSpace ID: {request.agent.axxUserId}</div>}
                         {request.agent?.agentListingId && <div style={{ fontSize: "12px", color: "#6b7280" }}>Agent Listing ID: {request.agent.agentListingId}</div>}
                       </div>
                     </div>
@@ -928,7 +927,7 @@ export default function LandlordDashboard() {
                                 <option value="">Direct Landlord Management</option>
                                 {agents.map((agent) => (
                                   <option key={agent._id} value={agent._id}>
-                                    {agent.name} ({agent.phone}){agent.axxUserId ? ` · AxxSpace ID: ${agent.axxUserId}` : ""}{agent.agentListingId ? ` · Agent Listing ID: ${agent.agentListingId}` : ""}
+                                    {agent.name} ({agent.phone}){agent.agentListingId ? ` · Agent Listing ID: ${agent.agentListingId}` : ""}
                                   </option>
                                 ))}
                               </select>

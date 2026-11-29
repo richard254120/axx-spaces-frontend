@@ -9,7 +9,7 @@ import DashboardShell from "../components/dashboard/DashboardShell";
 import StatGrid from "../components/dashboard/StatGrid";
 import DashIcon from "../components/dashboard/DashIcon";
 
-import { getDashboardPath } from "../utils/dashboardRoutes";
+import { getDashboardPath, canDisplayOwnAxxUserId } from "../utils/dashboardRoutes";
 
 const API_BASE = import.meta.env.VITE_API_URL || "https://axx-spaces-backend-1.onrender.com/api";
 
@@ -116,6 +116,7 @@ export default function QuickSalesDashboard() {
   // Local profile state so the Profile editor can reflect saved changes immediately
   const [profile, setProfile] = useState(null);
   const seller = profile || session.user;
+  const showAxxUserId = canDisplayOwnAxxUserId(token, seller);
   const canPublish = canPublishQuickSales(seller);
 
   // Session guard: redirect unauthenticated users
@@ -280,7 +281,7 @@ export default function QuickSalesDashboard() {
       preferSeller
       logoutTo="/user-login"
       title="Seller Dashboard"
-      subtitle={seller ? `${seller.name || "Seller"}${seller.email ? ` • ${seller.email}` : ""}${seller.axxUserId ? ` • ${seller.axxUserId}` : ""}` : undefined}
+      subtitle={seller ? `${seller.name || "Seller"}${seller.email ? ` • ${seller.email}` : ""}${showAxxUserId ? ` • ${seller.axxUserId}` : ""}` : undefined}
       activeId={view}
       onSelect={(id) => { setView(id); if (id !== "upload" && editingId) resetForm(); }}
       nav={[

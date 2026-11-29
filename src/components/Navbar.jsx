@@ -214,7 +214,6 @@ export default function Navbar() {
                     <div className="ax-user-card-info">
                       <div className="ax-user-card-name">{user?.name || "Member"}</div>
                       <div className="ax-user-card-email">{user?.email || "Account Active"}</div>
-                      {user?.axxUserId && <div className="ax-user-card-email">{user.axxUserId}</div>}
                       {user?.agentListingId && <div className="ax-user-card-email">{user.agentListingId}</div>}
                       <div className="ax-user-card-role-badge">
                         <span className="ax-badge-pulse" />
@@ -727,7 +726,6 @@ export default function Navbar() {
                           <div className="ax-account-role">
                             {user?.role === "member" ? "COMMUNITY MEMBER" : (user?.role === "user" ? "COMMUNITY EXPLORER" : (user?.role?.toUpperCase() || "MEMBER"))}
                           </div>
-                          {user?.axxUserId && <div className="ax-account-role">{user.axxUserId}</div>}
                           {user?.agentListingId && <div className="ax-account-role">{user.agentListingId}</div>}
                         </div>
                       </div>

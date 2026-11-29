@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import { ProfileAvatar } from "../features/profile";
 import useChatUnread from "../hooks/useChatUnread";
+import { canDisplayOwnAxxUserId } from "../utils/dashboardRoutes";
 
 const API_BASE = import.meta.env.VITE_API_URL || "https://axx-spaces-backend-1.onrender.com/api";
 
@@ -835,6 +836,7 @@ function formatTimeAgo(dateInput) {
 
 export default function MemberDashboard() {
   const { user, token, updateUser } = useContext(AuthContext);
+  const showAxxUserId = canDisplayOwnAxxUserId(token, user);
   const navigate = useNavigate();
   const chatUnread = useChatUnread();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -1190,7 +1192,7 @@ export default function MemberDashboard() {
                 </span>
               </div>
               <p style={styles.email}>{user?.email}</p>
-              {user?.axxUserId && (
+              {showAxxUserId && (
                 <p style={{ ...styles.subtext, color: "#94a3b8", fontWeight: 600 }}>
                   User ID: {user.axxUserId}
                 </p>
@@ -1416,7 +1418,7 @@ export default function MemberDashboard() {
                   <span style={styles.detailLabel}>Email address</span>
                   <span style={styles.detailValue}>{user?.email || "Not set"}</span>
                 </div>
-                {user?.axxUserId && (
+                {showAxxUserId && (
                   <div style={styles.detailRow}>
                     <span style={styles.detailLabel}>AxxSpace user ID</span>
                     <span style={styles.detailValue}>{user.axxUserId}</span>
@@ -2384,7 +2386,7 @@ export default function MemberDashboard() {
                 />
               </div>
 
-              {user?.axxUserId && (
+              {showAxxUserId && (
                 <div>
                   <label style={styles.label}>AxxSpace User ID</label>
                   <input

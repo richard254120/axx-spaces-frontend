@@ -238,12 +238,6 @@ export default function AxxGoCard({ listing }) {
             {listing.title}
           </h3>
 
-          {listing.listingId && (
-            <p style={{ margin: "0 0 8px", fontSize: "11px", color: "#64748b", fontWeight: "600" }}>
-              Listing ID: {listing.listingId}
-            </p>
-          )}
-
           {/* Specific category snippet tag */}
           {listing.category === "Rentals" && listing.categoryFields?.bedrooms && (
             <p style={{ margin: "0 0 6px", fontSize: "12px", color: "#94a3b8" }}>

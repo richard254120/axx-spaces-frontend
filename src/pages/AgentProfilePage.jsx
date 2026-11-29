@@ -104,12 +104,6 @@ export default function AgentProfilePage() {
                 <span>{county}</span>
               </span>
             )}
-            {agent.axxUserId && (
-              <span style={s.countyPill}>AxxSpace ID: {agent.axxUserId}</span>
-            )}
-            {agent.agentListingId && (
-              <span style={s.countyPill}>Agent ID: {agent.agentListingId}</span>
-            )}
           </div>
 
           {/* Bio */}

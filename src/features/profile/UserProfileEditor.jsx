@@ -3,6 +3,7 @@ import { AuthContext } from "../../context/AuthContext";
 import { fetchUserProfile, updateUserProfile, buildProfileFormData } from "../../api/profile";
 import ProfileAvatar from "./ProfileAvatar";
 import PhoneInput from "../../components/PhoneInput";
+import { canDisplayOwnAxxUserId } from "../../utils/dashboardRoutes";
 
 const MOVER_SERVICES = [
   "Household Moving", "Office Relocation", "Furniture Moving",
@@ -26,6 +27,7 @@ export default function UserProfileEditor({
   const fileRef = useRef(null);
 
   const [profile, setProfile] = useState(userProp || ctxUser);
+  const showAxxUserId = canDisplayOwnAxxUserId(token, profile);
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(!userProp);
   const [saving, setSaving] = useState(false);
@@ -307,7 +309,7 @@ export default function UserProfileEditor({
             <Info label="Email" value={profile.email} />
             <Info label="Phone" value={profile.phone || "—"} />
             <Info label="Role" value={profile.role} />
-            {profile.axxUserId && <Info label="AxxSpace user ID" value={profile.axxUserId} />}
+            {showAxxUserId && <Info label="AxxSpace user ID" value={profile.axxUserId} />}
             {profile.agentListingId && <Info label="Agent listing ID" value={profile.agentListingId} />}
             {profile.county && <Info label="County" value={profile.county} />}
             {profile.memberSince && (

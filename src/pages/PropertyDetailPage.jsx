@@ -55,8 +55,6 @@ function AgentCard({ agent }) {
       <h2 style={{ fontSize: "18px", fontWeight: 700, color: "#1e293b", marginBottom: "12px" }}>Assigned Agent</h2>
       <div style={{ fontSize: "15px", fontWeight: 700, color: "#1e293b" }}>{agent?.name || "Verified Agent"}</div>
       {phone && <div style={{ fontSize: "13px", color: "#64748b", marginTop: "4px" }}>{phone}</div>}
-      {agent?.axxUserId && <div style={{ fontSize: "13px", color: "#64748b", marginTop: "4px" }}>AxxSpace ID: {agent.axxUserId}</div>}
-      {agent?.agentListingId && <div style={{ fontSize: "13px", color: "#64748b", marginTop: "4px" }}>Agent Listing ID: {agent.agentListingId}</div>}
     </div>
   );
 }
@@ -444,12 +442,6 @@ export default function PropertyDetailPage() {
                 )}
               </div>
               <h1 style={{ fontSize: "24px", fontWeight: 700, color: "#1e293b", marginBottom: "8px", lineHeight: "1.3" }}>{property.title}</h1>
-              {property.listingId && (
-                <p style={{ fontSize: "12px", fontWeight: 600, color: "#64748b", margin: "0 0 6px" }}>Listing ID: {property.listingId}</p>
-              )}
-              {property.owner?.axxUserId && (
-                <p style={{ fontSize: "12px", fontWeight: 600, color: "#64748b", margin: "0 0 6px" }}>Owner AxxSpace ID: {property.owner.axxUserId}</p>
-              )}
               <p style={{ fontSize: "14px", color: "#64748b", marginBottom: "20px", display: "flex", alignItems: "center", gap: "4px" }}>
                 <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                 <span>{property.location}, {property.county}</span>
@@ -925,7 +917,6 @@ export default function PropertyDetailPage() {
                   </div>
                   <p style={{ fontSize: "12px", color: "#64748b", margin: "2px 0 0" }}>
                     {property.title} · <span style={{ color: "#059669", fontWeight: 600 }}>KES {property.price?.toLocaleString()}/mo</span>
-                    {property.listingId && <> · Listing ID: {property.listingId}</>}
                   </p>
                 </div>
               </div>

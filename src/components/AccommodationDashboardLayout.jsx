@@ -2,10 +2,12 @@ import { useContext, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import { ProfileAvatar } from "../features/profile";
+import { canDisplayOwnAxxUserId } from "../utils/dashboardRoutes";
 
 export default function AccommodationDashboardLayout({ children }) {
   const authContext = useContext(AuthContext);
-  const { user, logout } = authContext;
+  const { user, token, logout } = authContext;
+  const showAxxUserId = canDisplayOwnAxxUserId(token, user);
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -151,7 +153,7 @@ export default function AccommodationDashboardLayout({ children }) {
               <div style={styles.userInfoText}>
                 <span style={styles.greetingText}>{getGreeting()}</span>
                 <span style={styles.userName}>{user?.name?.split(" ")[0] || "Host"}</span>
-                {user?.axxUserId && (
+                {showAxxUserId && (
                   <span style={styles.userPublicId}>AxxSpace ID: {user.axxUserId}</span>
                 )}
                 {user?.agentListingId && (
@@ -212,7 +214,7 @@ export default function AccommodationDashboardLayout({ children }) {
                 <div style={styles.mobileUserName}>{user?.name || "Accommodation Host"}</div>
                 <div style={styles.mobileUserEmail}>{user?.email || "host@axxspace.com"}</div>
                 <div style={styles.mobileUserRole}>Verified Host Partner</div>
-                {user?.axxUserId && (
+                {showAxxUserId && (
                   <div style={styles.mobileUserId}>AxxSpace ID: {user.axxUserId}</div>
                 )}
                 {user?.agentListingId && (
