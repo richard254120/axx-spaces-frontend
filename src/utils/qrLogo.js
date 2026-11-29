@@ -142,3 +142,4 @@ export const generateBrandedQrDataUrl = async (text, qrOptions = {}, logoOptions
   await drawQrCenterLogo(canvas, logoOptions);
   return canvas.toDataURL("image/png");
 };
+
