@@ -18,9 +18,45 @@ export const AuthProvider = ({ children }) => {
     try {
       const savedToken = await SecureStore.getItemAsync('token');
       const savedUser = await AsyncStorage.getItem('user');
-      
-      if (savedToken) setToken(savedToken);
-      if (savedUser) setUser(JSON.parse(savedUser));
+
+      if (!savedToken) {
+        setToken(null);
+        setUser(null);
+        return;
+      }
+
+      // Use the saved session immediately while the server is checked. This
+      // keeps the app usable offline but prevents an expired session remaining
+      // authenticated after the token is rejected.
+      if (savedUser) {
+        try { setUser(JSON.parse(savedUser)); } catch (_) { /* ignore invalid cache */ }
+      }
+      setToken(savedToken);
+
+      try {
+        const response = await fetch(`${API_URL}/auth/me`, {
+          headers: { Authorization: `Bearer ${savedToken}` },
+        });
+
+        if (response.status === 401 || response.status === 403) {
+          await SecureStore.deleteItemAsync('token');
+          await AsyncStorage.removeItem('user');
+          setToken(null);
+          setUser(null);
+          return;
+        }
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data?.user) {
+            setUser(data.user);
+            await AsyncStorage.setItem('user', JSON.stringify(data.user));
+          }
+        }
+      } catch (validationError) {
+        // A temporary network/API outage must not log a valid saved session out.
+        console.warn('Could not validate saved session:', validationError.message);
+      }
     } catch (error) {
       console.error('Error loading auth data:', error);
     } finally {
@@ -28,7 +64,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const login = async (email, password, role = 'landlord') => {
+  const login = async (email, password, role = 'member') => {
     try {
       const response = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',

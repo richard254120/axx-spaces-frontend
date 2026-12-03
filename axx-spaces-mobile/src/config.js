@@ -1,9 +1,11 @@
 // App Configuration
 export const CONFIG = {
-  // API Configuration - Updated to work with existing backend
-  API_URL: __DEV__
-    ? 'http://localhost:1001/api'
-    : 'https://axxspace.com/api',
+  // API Configuration
+  // The published APK must use the deployed backend. An optional environment
+  // override keeps local development convenient.
+  API_URL:
+    process.env.EXPO_PUBLIC_API_URL ||
+    'https://axx-spaces-backend-1.onrender.com/api',
 
   // Web App URL Configuration
   WEBSITE_URL: 'https://axxspace.com',
@@ -16,8 +18,7 @@ export const CONFIG = {
   // Self-update manifest for the app SHELL (site content updates are automatic
   // because the WebView always loads the live site).
   VERSION_MANIFEST_URL: 'https://axxspace.com/downloads/version.json',
-  // Same EAS artifact the web download page and version.json point to (the
-  // local /downloads APK files were removed — Vercel can't carry the binary).
+  // Same EAS artifact the web download page and version.json page removed.
   DEFAULT_APK_URL: 'https://expo.dev/artifacts/eas/tfbHKWKT1XUGv5tHV7rAnRi59n5fPcRWqFWZGS-QsU4.apk',
 
   // Feature Flags
@@ -36,15 +37,15 @@ export const CONFIG = {
 
   // Image Upload
   UPLOAD: {
-    MAX_IMAGE_SIZE: 5 * 1024 * 1024, // 5MB
+    MAX_IMAGE_SIZE: 5 * 1024 * 1024,
     ALLOWED_IMAGE_TYPES: ['image/jpeg', 'image/png', 'image/jpg'],
     MAX_IMAGES_PER_UPLOAD: 10,
   },
 
   // Cache Configuration
   CACHE: {
-    DEFAULT_TTL: 3600000, // 1 hour in milliseconds
-    IMAGE_CACHE_SIZE: 50 * 1024 * 1024, // 50MB
+    DEFAULT_TTL: 3600000,
+    IMAGE_CACHE_SIZE: 50 * 1024 * 1024,
   },
 };
 

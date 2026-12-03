@@ -16,10 +16,11 @@ import { WebView } from 'react-native-webview';
 import NetInfo from '@react-native-community/netinfo';
 import CONFIG from '../config';
 import { COLORS } from '../constants/appTheme';
-import { INJECTED_JS } from '../utils/injected';
 import TopBar from '../components/TopBar';
 import SplashOverlay from '../components/SplashOverlay';
 import { OfflineScreen, ErrorScreen, UpdateBanner } from '../components/StateScreens';
+import { useAuth } from '../context/AuthContext';
+import { INJECTED_JS } from '../utils/injected';
 
 const TARGET_URL = CONFIG.WEBSITE_URL || 'https://axxspace.com';
 const SITE_HOST = (() => {
@@ -39,7 +40,12 @@ function isNewerVersion(latest, current) {
 }
 
 export default function WebViewScreen() {
+  const { token, user } = useAuth();
   const webViewRef = useRef(null);
+
+  const authBridge = token
+    ? `${INJECTED_JS}\n;(function(){try{localStorage.setItem('token', ${JSON.stringify(token)});localStorage.setItem('user', ${JSON.stringify(JSON.stringify(user || null))});}catch(e){}})(); true;`
+    : `${INJECTED_JS}\n;(function(){try{localStorage.removeItem('token');localStorage.removeItem('user');}catch(e){}})(); true;`;
 
   const [loading, setLoading] = useState(true);
   const [splashVisible, setSplashVisible] = useState(true);
@@ -244,7 +250,7 @@ export default function WebViewScreen() {
             allowsInlineMediaPlayback={true}
             overScrollMode="never"
             pullToRefreshEnabled={false}
-            injectedJavaScriptBeforeContentLoaded={INJECTED_JS}
+            injectedJavaScriptBeforeContentLoaded={authBridge}
             onShouldStartLoadWithRequest={handleShouldStartLoad}
             onMessage={handleMessage}
             onNavigationStateChange={(nav) => {
