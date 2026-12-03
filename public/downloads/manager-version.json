@@ -1,7 +1,7 @@
 {
   "latestVersion": "1.1.0",
-  "versionCode": 16,
-  "downloadUrl": "https://github.com/richard254120/axx-spaces-frontend/releases/download/v1.1.0/Axxspace-manager.apk",
-  "releaseNotes": "New chat inbox with unread badges and push notifications for new messages, plus the latest portal fixes.",
+  "versionCode": 2,
+  "downloadUrl": "/downloads/Axxspace-manager.apk",
+  "releaseNotes": "Updated Axxspace manager app.",
   "forceUpdate": false
 }

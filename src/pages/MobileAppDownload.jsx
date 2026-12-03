@@ -3,15 +3,12 @@ import QRCode from "qrcode";
 import { generateBrandedQrDataUrl } from "../utils/qrLogo";
 import "./MobileAppDownload.css";
 
-// Permanent URL for the current Axxspace APK build on EAS.
-// Replace this URL when a newer APK build is published.
-const DOWNLOAD_URL =
-  "https://expo.dev/accounts/richardoguda/projects/axx-spaces/builds/7c015ed4-c81f-4982-be39-51eccc21c63a";
+// The APK files are hosted directly under public/downloads.
+// Relative URLs force the browser to download the file instead of opening an Expo page.
+const DOWNLOAD_URL = "/downloads/Axxspace.apk";
 
-// Permanent GitHub Releases download URL for the manager (landlord/agent/host) app.
-// Update this URL (and public/downloads/manager-version.json) after each new release.
-const MANAGER_DOWNLOAD_URL =
-  "https://github.com/richard254120/axx-spaces-frontend/releases/download/v1.1.0/Axxspace-manager.apk";
+// Permanent direct download URL for the manager (landlord/agent/host) app.
+const MANAGER_DOWNLOAD_URL = "/downloads/Axxspace-manager.apk";
 const MANAGER_FILENAME = "Axxspace-manager.apk";
 
 const APP_NAME = "Axxspace";

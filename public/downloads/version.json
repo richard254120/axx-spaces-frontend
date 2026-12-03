@@ -1,7 +1,7 @@
 {
   "latestVersion": "1.1.0",
   "versionCode": 3,
-  "downloadUrl": "https://expo.dev/accounts/richardoguda/projects/axx-spaces/builds/7c015ed4-c81f-4982-be39-51eccc21c63a",
+  "downloadUrl": "/downloads/Axxspace.apk",
   "releaseNotes": "Updated Axxspace app with persistent sign-in and community account registration.",
   "forceUpdate": false
 }
