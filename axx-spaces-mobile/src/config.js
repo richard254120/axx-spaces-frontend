@@ -19,7 +19,7 @@ export const CONFIG = {
   // because the WebView always loads the live site).
   VERSION_MANIFEST_URL: 'https://axxspace.com/downloads/version.json',
   // Same EAS artifact the web download page and version.json page removed.
-  DEFAULT_APK_URL: 'https://expo.dev/artifacts/eas/tfbHKWKT1XUGv5tHV7rAnRi59n5fPcRWqFWZGS-QsU4.apk',
+  DEFAULT_APK_URL: 'https://expo.dev/accounts/richardoguda/projects/axx-spaces/builds/7c015ed4-c81f-4982-be39-51eccc21c63a',
 
   // Feature Flags
   FEATURES: {

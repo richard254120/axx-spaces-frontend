@@ -13,10 +13,9 @@ import "./DownloadNotification.css";
  */
 const APP_NAME = "Axxspace";
 const APK_VERSION = "v1.1.0";
-// Permanent GitHub Releases URL for the Axxspace client APK.
-// Update after each new release (bump the tag and re-upload the APK asset).
+// Current public EAS APK build page for the Axxspace client.
 const APK_DOWNLOAD_URL =
-  "https://github.com/richard254120/axx-spaces-frontend/releases/download/v1.1.0/Axxspace.apk";
+  "https://expo.dev/accounts/richardoguda/projects/axx-spaces/builds/7c015ed4-c81f-4982-be39-51eccc21c63a";
 const APK_FILENAME = "Axxspace.apk";
 const DOWNLOAD_PAGE_PATH = "/mobile-app";
 const DISMISS_KEY = "axx_download_popup_dismissed_v3";
