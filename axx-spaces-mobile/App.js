@@ -1,9 +1,10 @@
 import 'react-native-gesture-handler';
-import React, { Component } from 'react';
+import React, { Component, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, StatusBar } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { registerRootComponent } from 'expo';
 import RootNavigator from './src/navigation/AppNavigator';
+import * as Updates from 'expo-updates';
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -46,6 +47,31 @@ class ErrorBoundary extends Component {
 }
 
 function MainApp() {
+  useEffect(() => {
+    let cancelled = false;
+
+    const applyPendingUpdate = async () => {
+      if (__DEV__ || !Updates.isEnabled) return;
+
+      try {
+        const update = await Updates.checkForUpdateAsync();
+        if (cancelled || !update.isAvailable) return;
+
+        await Updates.fetchUpdateAsync();
+        if (!cancelled) {
+          await Updates.reloadAsync();
+        }
+      } catch (error) {
+        console.warn('OTA update check failed:', error?.message || error);
+      }
+    };
+
+    applyPendingUpdate();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ErrorBoundary>
