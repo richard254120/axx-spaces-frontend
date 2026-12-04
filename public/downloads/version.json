@@ -1,7 +1,7 @@
 {
-  "latestVersion": "1.1.0",
-  "versionCode": 3,
+  "latestVersion": "1.1.1",
+  "versionCode": 4,
   "downloadUrl": "/downloads/Axxspace.apk",
-  "releaseNotes": "Updated Axxspace app with persistent sign-in and community account registration.",
+  "releaseNotes": "Fixed launch crash, added AxxSpace logo and clean UI, WebView logout sync, and 5-minute session timeout.",
   "forceUpdate": false
 }
