@@ -40,12 +40,12 @@ function isNewerVersion(latest, current) {
 }
 
 export default function WebViewScreen() {
-  const { token, user } = useAuth();
+  const { token, user, logout } = useAuth();
   const webViewRef = useRef(null);
 
   const authBridge = token
-    ? `${INJECTED_JS}\n;(function(){try{localStorage.setItem('token', ${JSON.stringify(token)});localStorage.setItem('user', ${JSON.stringify(JSON.stringify(user || null))});}catch(e){}})(); true;`
-    : `${INJECTED_JS}\n;(function(){try{localStorage.removeItem('token');localStorage.removeItem('user');}catch(e){}})(); true;`;
+    ? `${INJECTED_JS}\n;(function(){try{window.__AXX_AUTHENTICATED__=true;localStorage.setItem('token', ${JSON.stringify(token)});localStorage.setItem('user', ${JSON.stringify(JSON.stringify(user || null))});}catch(e){}})(); true;`
+    : `${INJECTED_JS}\n;(function(){try{window.__AXX_AUTHENTICATED__=false;localStorage.removeItem('token');localStorage.removeItem('user');}catch(e){}})(); true;`;
 
   const [loading, setLoading] = useState(true);
   const [splashVisible, setSplashVisible] = useState(true);
@@ -58,11 +58,30 @@ export default function WebViewScreen() {
   const [isOffline, setIsOffline] = useState(false);
   const [webError, setWebError] = useState(null);
   const [retrying, setRetrying] = useState(false);
+  const loadTimeoutRef = useRef(null);
 
   const [updateInfo, setUpdateInfo] = useState(null);
   const [showUpdate, setShowUpdate] = useState(false);
 
   const progress = useRef(new Animated.Value(0)).current;
+
+  const clearLoadTimeout = useCallback(() => {
+    if (loadTimeoutRef.current) {
+      clearTimeout(loadTimeoutRef.current);
+      loadTimeoutRef.current = null;
+    }
+  }, []);
+
+  const startLoadTimeout = useCallback(() => {
+    clearLoadTimeout();
+    loadTimeoutRef.current = setTimeout(() => {
+      setLoading(false);
+      setSplashVisible(false);
+      setWebError('Axxspace took too long to load. Tap retry or open in browser.');
+    }, 15000);
+  }, [clearLoadTimeout]);
+
+  useEffect(() => () => clearLoadTimeout(), [clearLoadTimeout]);
 
   // --- Top progress bar animation driven by the loading flag ---
   useEffect(() => {
@@ -126,15 +145,17 @@ export default function WebViewScreen() {
     setWebError(null);
     setIsOffline(false);
     setLoading(true);
+    startLoadTimeout();
     webViewRef.current && webViewRef.current.reload();
     setTimeout(() => setRetrying(false), 1200);
-  }, []);
+  }, [startLoadTimeout]);
 
   const handleRefresh = useCallback(() => {
     setWebError(null);
     setLoading(true);
+    startLoadTimeout();
     webViewRef.current && webViewRef.current.reload();
-  }, []);
+  }, [startLoadTimeout]);
 
   const handleShare = useCallback(() => {
     const link = `${TARGET_URL.replace(/\/$/, '')}${currentPath}`;
@@ -180,6 +201,10 @@ export default function WebViewScreen() {
   const handleMessage = useCallback((event) => {
     try {
       const data = JSON.parse(event.nativeEvent.data);
+      if (data && data.type === 'logout') {
+        logout();
+        return;
+      }
       if (data && data.type === 'nav') {
         setCurrentPath(data.path || '/');
         if (data.title && data.title.toLowerCase() !== 'axxspace') setPageTitle(data.title);
@@ -188,7 +213,7 @@ export default function WebViewScreen() {
     } catch (e) {
       /* ignore malformed messages */
     }
-  }, []);
+  }, [logout]);
 
   const headerTitle =
     pageTitle && pageTitle.trim() && pageTitle.toLowerCase() !== 'axxspace'
@@ -265,22 +290,36 @@ export default function WebViewScreen() {
                 } catch (e) {}
               }
             }}
-            onLoadStart={() => setLoading(true)}
+            onLoadStart={() => {
+              setLoading(true);
+              startLoadTimeout();
+            }}
             onLoadEnd={() => {
+              clearLoadTimeout();
               setLoading(false);
               setWebError(null);
               setHasLoadedOnce(true);
               // let the splash rest briefly so the first paint is ready underneath
               setTimeout(() => setSplashVisible(false), 250);
             }}
+            onHttpError={(event) => {
+              clearLoadTimeout();
+              setLoading(false);
+              setSplashVisible(false);
+              const status = event?.nativeEvent?.statusCode;
+              setWebError(status ? `Axxspace returned HTTP ${status}.` : 'Failed to load Axxspace.');
+            }}
             onError={(syn) => {
+              clearLoadTimeout();
               const { nativeEvent } = syn;
               setLoading(false);
               setSplashVisible(false);
               setWebError((nativeEvent && nativeEvent.description) || 'Failed to connect to Axxspace.');
             }}
             onRenderProcessGone={() => {
+              clearLoadTimeout();
               setLoading(false);
+              setSplashVisible(false);
               setWebError('The app was reset. Tap reload to continue.');
             }}
           />

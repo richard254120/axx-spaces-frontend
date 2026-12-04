@@ -1,7 +1,11 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { createContext, useState, useEffect, useContext, useRef, useCallback } from 'react';
+import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { API_URL } from '../services/api';
+
+const SESSION_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
+const LAST_BACKGROUND_KEY = 'lastBackgroundAt';
 
 const AuthContext = createContext();
 
@@ -9,6 +13,8 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
+  const backgroundAtRef = useRef(null);
+  const appStateRef = useRef(AppState.currentState);
 
   useEffect(() => {
     loadAuthData();
@@ -18,11 +24,26 @@ export const AuthProvider = ({ children }) => {
     try {
       const savedToken = await SecureStore.getItemAsync('token');
       const savedUser = await AsyncStorage.getItem('user');
+      const lastBgRaw = await AsyncStorage.getItem(LAST_BACKGROUND_KEY);
 
       if (!savedToken) {
         setToken(null);
         setUser(null);
         return;
+      }
+
+      // Enforce 5-minute session timeout if the user stayed out of the app.
+      if (lastBgRaw) {
+        const elapsed = Date.now() - Number(lastBgRaw);
+        if (Number.isFinite(elapsed) && elapsed >= SESSION_TIMEOUT_MS) {
+          await SecureStore.deleteItemAsync('token');
+          await AsyncStorage.removeItem('user');
+          await AsyncStorage.removeItem(LAST_BACKGROUND_KEY);
+          setToken(null);
+          setUser(null);
+          return;
+        }
+        await AsyncStorage.removeItem(LAST_BACKGROUND_KEY);
       }
 
       // Use the saved session immediately while the server is checked. This
@@ -87,6 +108,8 @@ export const AuthProvider = ({ children }) => {
       
       await SecureStore.setItemAsync('token', newToken);
       await AsyncStorage.setItem('user', JSON.stringify(userData));
+      await AsyncStorage.removeItem(LAST_BACKGROUND_KEY);
+      backgroundAtRef.current = null;
       
       return { success: true };
     } catch (error) {
@@ -117,6 +140,8 @@ export const AuthProvider = ({ children }) => {
         setUser(userData);
         await SecureStore.setItemAsync('token', newToken);
         await AsyncStorage.setItem('user', JSON.stringify(userData));
+        await AsyncStorage.removeItem(LAST_BACKGROUND_KEY);
+        backgroundAtRef.current = null;
         return { success: true, autoLogin: true };
       }
 
@@ -170,16 +195,54 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
+      backgroundAtRef.current = null;
       await SecureStore.deleteItemAsync('token');
       await AsyncStorage.removeItem('user');
+      await AsyncStorage.removeItem(LAST_BACKGROUND_KEY);
       setToken(null);
       setUser(null);
     } catch (error) {
       console.error('Logout error:', error);
     }
-  };
+  }, []);
+
+  // Log the user out if they stay outside the app for more than 5 minutes.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', async (nextState) => {
+      const prevState = appStateRef.current;
+      appStateRef.current = nextState;
+
+      if (prevState === 'active' && (nextState === 'background' || nextState === 'inactive')) {
+        if (token) {
+          const now = Date.now();
+          backgroundAtRef.current = now;
+          AsyncStorage.setItem(LAST_BACKGROUND_KEY, String(now)).catch(() => {});
+        }
+        return;
+      }
+
+      if (nextState === 'active' && prevState !== 'active') {
+        let bgAt = backgroundAtRef.current;
+        if (!bgAt) {
+          try {
+            const raw = await AsyncStorage.getItem(LAST_BACKGROUND_KEY);
+            if (raw) bgAt = Number(raw);
+          } catch (_) {}
+        }
+
+        if (token && bgAt && Date.now() - bgAt >= SESSION_TIMEOUT_MS) {
+          await logout();
+        } else {
+          backgroundAtRef.current = null;
+          AsyncStorage.removeItem(LAST_BACKGROUND_KEY).catch(() => {});
+        }
+      }
+    });
+
+    return () => subscription.remove();
+  }, [token, logout]);
 
   const updateUser = (updatedUserData) => {
     setUser(updatedUserData);

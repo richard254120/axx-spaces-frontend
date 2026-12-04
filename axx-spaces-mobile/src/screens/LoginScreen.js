@@ -14,20 +14,24 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  SafeAreaView,
   Animated,
   Pressable,
   StatusBar,
+  Image,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, RADIUS } from '../constants/appTheme';
+
+const LOGO = require('../../assets/images/icon.png');
 
 // ── Password field with show/hide toggle ─────────────────────────────────────
 const PasswordInput = ({ value, onChangeText, onSubmit }) => {
   const [visible, setVisible] = useState(false);
   return (
     <View style={styles.inputRow}>
-      <Text style={styles.inputIcon}>🔒</Text>
+      <Ionicons name="lock-closed-outline" size={18} color={COLORS.textMuted} style={styles.inputIcon} />
       <TextInput
         style={styles.inputField}
         placeholder="Password"
@@ -40,7 +44,7 @@ const PasswordInput = ({ value, onChangeText, onSubmit }) => {
         autoCorrect={false}
       />
       <Pressable onPress={() => setVisible(v => !v)} hitSlop={10}>
-        <Text style={{ fontSize: 18 }}>{visible ? '👁' : '🙈'}</Text>
+        <Ionicons name={visible ? 'eye-outline' : 'eye-off-outline'} size={20} color={COLORS.textMuted} />
       </Pressable>
     </View>
   );
@@ -86,7 +90,7 @@ export default function LoginScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={COLORS.background} />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -99,8 +103,8 @@ export default function LoginScreen({ navigation }) {
         >
           {/* ── Brand ── */}
           <View style={styles.hero}>
-            <View style={styles.logoCircle}>
-              <Text style={styles.logoLetter}>A</Text>
+            <View style={styles.logoWrap}>
+              <Image source={LOGO} style={styles.logoImage} resizeMode="contain" />
             </View>
             <Text style={styles.appName}>AxxSpace</Text>
             <Text style={styles.tagline}>Your space. Your rules.</Text>
@@ -108,13 +112,13 @@ export default function LoginScreen({ navigation }) {
 
           {/* ── Card ── */}
           <Animated.View style={[styles.card, { transform: [{ translateX: shake }] }]}>
-            <Text style={styles.cardTitle}>Welcome back 👋</Text>
+            <Text style={styles.cardTitle}>Welcome back</Text>
             <Text style={styles.cardSub}>Sign in to access your account</Text>
 
             {/* Email */}
             <Text style={styles.label}>Email address</Text>
             <View style={styles.inputRow}>
-              <Text style={styles.inputIcon}>✉️</Text>
+              <Ionicons name="mail-outline" size={18} color={COLORS.textMuted} style={styles.inputIcon} />
               <TextInput
                 style={styles.inputField}
                 placeholder="you@example.com"
@@ -201,44 +205,45 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
-    paddingHorizontal: 24,
-    paddingBottom: 40,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
     justifyContent: 'center',
   },
 
   /* Hero */
   hero: {
     alignItems: 'center',
-    marginBottom: 36,
+    marginBottom: 20,
   },
-  logoCircle: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    backgroundColor: COLORS.primary,
+  logoWrap: {
+    width: 68,
+    height: 68,
+    borderRadius: 18,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 14,
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.5,
-    shadowRadius: 14,
-    elevation: 10,
+    marginBottom: 10,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    elevation: 8,
   },
-  logoLetter: {
-    fontSize: 38,
-    fontWeight: '900',
-    color: COLORS.background,
-    letterSpacing: -1,
+  logoImage: {
+    width: 56,
+    height: 56,
   },
   appName: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: '800',
     color: COLORS.text,
     letterSpacing: 0.5,
   },
   tagline: {
-    marginTop: 5,
+    marginTop: 3,
     fontSize: 13,
     color: COLORS.textMuted,
   },
@@ -247,7 +252,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: COLORS.surface,
     borderRadius: RADIUS.lg,
-    padding: 24,
+    padding: 20,
     borderWidth: 1,
     borderColor: COLORS.border,
     shadowColor: '#000',
@@ -257,7 +262,7 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   cardTitle: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '700',
     color: COLORS.text,
     marginBottom: 4,
@@ -265,7 +270,7 @@ const styles = StyleSheet.create({
   cardSub: {
     fontSize: 13,
     color: COLORS.textMuted,
-    marginBottom: 24,
+    marginBottom: 18,
   },
 
   /* Label */
@@ -275,7 +280,7 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.7,
-    marginBottom: 7,
+    marginBottom: 6,
   },
 
   /* Input row */
@@ -287,16 +292,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.07)',
     paddingHorizontal: 12,
-    marginBottom: 18,
+    marginBottom: 14,
   },
   inputIcon: {
-    fontSize: 16,
     marginRight: 9,
-    opacity: 0.75,
   },
   inputField: {
     flex: 1,
-    paddingVertical: 14,
+    paddingVertical: 12,
     color: COLORS.text,
     fontSize: 15,
   },
@@ -304,8 +307,8 @@ const styles = StyleSheet.create({
   /* Forgot */
   forgotWrap: {
     alignSelf: 'flex-end',
-    marginTop: -10,
-    marginBottom: 22,
+    marginTop: -6,
+    marginBottom: 16,
   },
   forgotText: {
     color: COLORS.primary,
@@ -317,7 +320,7 @@ const styles = StyleSheet.create({
   btn: {
     backgroundColor: COLORS.primary,
     borderRadius: RADIUS.md,
-    paddingVertical: 15,
+    paddingVertical: 13,
     alignItems: 'center',
     shadowColor: COLORS.primary,
     shadowOffset: { width: 0, height: 4 },
@@ -336,7 +339,7 @@ const styles = StyleSheet.create({
   divider: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: 20,
+    marginVertical: 14,
   },
   line: {
     flex: 1,
@@ -352,7 +355,7 @@ const styles = StyleSheet.create({
   /* Outline button */
   outlineBtn: {
     borderRadius: RADIUS.md,
-    paddingVertical: 14,
+    paddingVertical: 12,
     alignItems: 'center',
     borderWidth: 1.5,
     borderColor: COLORS.primary,
@@ -365,11 +368,11 @@ const styles = StyleSheet.create({
 
   /* Footer */
   footer: {
-    marginTop: 28,
+    marginTop: 18,
     textAlign: 'center',
     color: COLORS.textDim,
     fontSize: 11,
-    lineHeight: 18,
+    lineHeight: 16,
   },
   footerLink: {
     color: COLORS.primary,

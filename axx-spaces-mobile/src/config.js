@@ -12,8 +12,8 @@ export const CONFIG = {
 
   // App Configuration
   APP_NAME: 'Axxspace',
-  APP_VERSION: '1.1.0',
-  APP_VERSION_CODE: 3,
+  APP_VERSION: '1.1.1',
+  APP_VERSION_CODE: 4,
 
   // Self-update manifest for the app SHELL (site content updates are automatic
   // because the WebView always loads the live site).
@@ -32,7 +32,7 @@ export const CONFIG = {
   // Pagination
   PAGINATION: {
     DEFAULT_PAGE_SIZE: 20,
-    MAX_PAGE_SIZE: 100,
+    PAGE_SIZE: 20,
   },
 
   // Image Upload

@@ -15,20 +15,24 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  SafeAreaView,
   Animated,
   Pressable,
   StatusBar,
+  Image,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, RADIUS } from '../constants/appTheme';
+
+const LOGO = require('../../assets/images/icon.png');
 
 // ── Password field with show/hide ─────────────────────────────────────────────
 const PasswordInput = ({ forwardRef, value, onChangeText, placeholder, returnKeyType = 'next', onSubmit }) => {
   const [visible, setVisible] = useState(false);
   return (
     <View style={styles.inputRow}>
-      <Text style={styles.inputIcon}>🔒</Text>
+      <Ionicons name="lock-closed-outline" size={18} color={COLORS.textMuted} style={styles.inputIcon} />
       <TextInput
         ref={forwardRef}
         style={styles.inputField}
@@ -42,7 +46,7 @@ const PasswordInput = ({ forwardRef, value, onChangeText, placeholder, returnKey
         autoCorrect={false}
       />
       <Pressable onPress={() => setVisible(v => !v)} hitSlop={10}>
-        <Text style={{ fontSize: 18 }}>{visible ? '👁' : '🙈'}</Text>
+        <Ionicons name={visible ? 'eye-outline' : 'eye-off-outline'} size={20} color={COLORS.textMuted} />
       </Pressable>
     </View>
   );
@@ -135,7 +139,7 @@ export default function RegisterScreen({ navigation }) {
       // so the navigator automatically switches to the app stack.
       // If for some reason auto-login didn't happen, send them to Login.
       if (!result.autoLogin) {
-        Alert.alert('Account created! 🎉', 'You can now sign in.', [
+        Alert.alert('Account created!', 'You can now sign in.', [
           { text: 'Sign In', onPress: () => navigation.navigate('Login') },
         ]);
       }
@@ -149,7 +153,7 @@ export default function RegisterScreen({ navigation }) {
   const passwordsMismatch = confirm.length > 0 && password !== confirm;
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={COLORS.background} />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -162,14 +166,14 @@ export default function RegisterScreen({ navigation }) {
         >
           {/* ── Back button ── */}
           <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-            <Text style={styles.backArrow}>←</Text>
+            <Ionicons name="arrow-back" size={18} color={COLORS.primary} style={{ marginRight: 6 }} />
             <Text style={styles.backLabel}>Sign In</Text>
           </TouchableOpacity>
 
           {/* ── Brand ── */}
           <View style={styles.hero}>
-            <View style={styles.logoCircle}>
-              <Text style={styles.logoLetter}>A</Text>
+            <View style={styles.logoWrap}>
+              <Image source={LOGO} style={styles.logoImage} resizeMode="contain" />
             </View>
             <Text style={styles.appName}>AxxSpace</Text>
             <Text style={styles.tagline}>Create your free account</Text>
@@ -183,7 +187,7 @@ export default function RegisterScreen({ navigation }) {
             {/* Full name */}
             <Text style={styles.label}>Full name</Text>
             <View style={styles.inputRow}>
-              <Text style={styles.inputIcon}>👤</Text>
+              <Ionicons name="person-outline" size={18} color={COLORS.textMuted} style={styles.inputIcon} />
               <TextInput
                 style={styles.inputField}
                 placeholder="Jane Doe"
@@ -199,7 +203,7 @@ export default function RegisterScreen({ navigation }) {
             {/* Email */}
             <Text style={styles.label}>Email address</Text>
             <View style={styles.inputRow}>
-              <Text style={styles.inputIcon}>✉️</Text>
+              <Ionicons name="mail-outline" size={18} color={COLORS.textMuted} style={styles.inputIcon} />
               <TextInput
                 ref={emailRef}
                 style={styles.inputField}
@@ -218,7 +222,7 @@ export default function RegisterScreen({ navigation }) {
             {/* Phone */}
             <Text style={styles.label}>Phone number</Text>
             <View style={styles.inputRow}>
-              <Text style={styles.inputIcon}>📱</Text>
+              <Ionicons name="call-outline" size={18} color={COLORS.textMuted} style={styles.inputIcon} />
               <TextInput
                 ref={phoneRef}
                 style={styles.inputField}
@@ -256,8 +260,8 @@ export default function RegisterScreen({ navigation }) {
             />
 
             {/* Match hint */}
-            {passwordsMatch   && <Text style={styles.matchOk}>✓ Passwords match</Text>}
-            {passwordsMismatch && <Text style={styles.matchBad}>✗ Passwords do not match</Text>}
+            {passwordsMatch   && <Text style={styles.matchOk}>Passwords match</Text>}
+            {passwordsMismatch && <Text style={styles.matchBad}>Passwords do not match</Text>}
 
             {/* Create Account button */}
             <TouchableOpacity
@@ -309,21 +313,17 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
-    paddingHorizontal: 24,
-    paddingBottom: 40,
-    paddingTop: 16,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+    paddingTop: 10,
+    justifyContent: 'center',
   },
 
   /* Back */
   backBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 20,
-  },
-  backArrow: {
-    fontSize: 20,
-    color: COLORS.text,
-    marginRight: 6,
+    marginBottom: 10,
   },
   backLabel: {
     fontSize: 15,
@@ -334,36 +334,38 @@ const styles = StyleSheet.create({
   /* Hero */
   hero: {
     alignItems: 'center',
-    marginBottom: 28,
+    marginBottom: 16,
   },
-  logoCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: COLORS.primary,
+  logoWrap: {
+    width: 56,
+    height: 56,
+    borderRadius: 15,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.5,
-    shadowRadius: 12,
-    elevation: 8,
+    marginBottom: 8,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
   },
-  logoLetter: {
-    fontSize: 32,
-    fontWeight: '900',
-    color: COLORS.background,
+  logoImage: {
+    width: 46,
+    height: 46,
   },
   appName: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '800',
     color: COLORS.text,
     letterSpacing: 0.5,
   },
   tagline: {
-    marginTop: 4,
-    fontSize: 13,
+    marginTop: 2,
+    fontSize: 12,
     color: COLORS.textMuted,
   },
 
@@ -371,7 +373,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: COLORS.surface,
     borderRadius: RADIUS.lg,
-    padding: 24,
+    padding: 18,
     borderWidth: 1,
     borderColor: COLORS.border,
     shadowColor: '#000',
@@ -381,16 +383,16 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   cardTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '700',
     color: COLORS.text,
-    marginBottom: 4,
+    marginBottom: 2,
   },
   cardSub: {
-    fontSize: 13,
+    fontSize: 12,
     color: COLORS.textMuted,
-    marginBottom: 22,
-    lineHeight: 19,
+    marginBottom: 14,
+    lineHeight: 17,
   },
 
   /* Label */
@@ -400,7 +402,7 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.7,
-    marginBottom: 7,
+    marginBottom: 5,
   },
 
   /* Input row */
@@ -412,18 +414,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.07)',
     paddingHorizontal: 12,
-    marginBottom: 16,
+    marginBottom: 12,
   },
   inputIcon: {
-    fontSize: 16,
     marginRight: 9,
-    opacity: 0.75,
   },
   inputField: {
     flex: 1,
-    paddingVertical: 14,
+    paddingVertical: 11,
     color: COLORS.text,
-    fontSize: 15,
+    fontSize: 14,
   },
 
   /* Strength */
@@ -473,7 +473,7 @@ const styles = StyleSheet.create({
   divider: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: 20,
+    marginVertical: 14,
   },
   line: {
     flex: 1,
@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
   /* Outline button */
   outlineBtn: {
     borderRadius: RADIUS.md,
-    paddingVertical: 14,
+    paddingVertical: 12,
     alignItems: 'center',
     borderWidth: 1.5,
     borderColor: COLORS.primary,
@@ -502,11 +502,11 @@ const styles = StyleSheet.create({
 
   /* Footer */
   footer: {
-    marginTop: 24,
+    marginTop: 14,
     textAlign: 'center',
     color: COLORS.textDim,
     fontSize: 11,
-    lineHeight: 18,
+    lineHeight: 16,
   },
   footerLink: {
     color: COLORS.primary,

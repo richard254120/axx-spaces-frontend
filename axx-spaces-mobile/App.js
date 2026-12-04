@@ -1,10 +1,9 @@
 import 'react-native-gesture-handler';
-import React, { Component, useEffect } from 'react';
+import React, { Component } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, StatusBar } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { registerRootComponent } from 'expo';
+import { Ionicons } from '@expo/vector-icons';
 import RootNavigator from './src/navigation/AppNavigator';
-import * as Updates from 'expo-updates';
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -30,7 +29,7 @@ class ErrorBoundary extends Component {
         <SafeAreaView style={styles.errorContainer}>
           <StatusBar barStyle="light-content" backgroundColor="#0f1729" />
           <View style={styles.errorCard}>
-            <Text style={styles.errorIcon}>⚠️</Text>
+            <Ionicons name="alert-circle-outline" size={48} color="#fbbf24" style={{ marginBottom: 16 }} />
             <Text style={styles.errorTitle}>Something Went Wrong</Text>
             <Text style={styles.errorSubtitle}>
               An unexpected error occurred in Axxspace. Tap below to reload the app.
@@ -47,31 +46,6 @@ class ErrorBoundary extends Component {
 }
 
 function MainApp() {
-  useEffect(() => {
-    let cancelled = false;
-
-    const applyPendingUpdate = async () => {
-      if (__DEV__ || !Updates.isEnabled) return;
-
-      try {
-        const update = await Updates.checkForUpdateAsync();
-        if (cancelled || !update.isAvailable) return;
-
-        await Updates.fetchUpdateAsync();
-        if (!cancelled) {
-          await Updates.reloadAsync();
-        }
-      } catch (error) {
-        console.warn('OTA update check failed:', error?.message || error);
-      }
-    };
-
-    applyPendingUpdate();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ErrorBoundary>
@@ -132,11 +106,5 @@ const styles = StyleSheet.create({
   },
 });
 
-// App.js is loaded through node_modules/expo/AppEntry.js, which does:
-//   import App from '../../App'; registerRootComponent(App);
-// The default export below is what AppEntry registers as the root component.
-// (Without a default export, AppEntry receives an empty `{}` object and React
-// crashes on launch with "Element type is invalid ... got: object".)
+// Expo AppEntry.js performs registration for this default export.
 export default MainApp;
-
-registerRootComponent(MainApp);

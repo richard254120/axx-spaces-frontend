@@ -2,7 +2,7 @@
   "expo": {
     "name": "Axxspace",
     "slug": "axx-spaces",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "light",
@@ -17,10 +17,10 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.axxspaces.mobile",
-      "buildNumber": "3"
+      "buildNumber": "4"
     },
     "android": {
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
@@ -43,12 +43,11 @@
       "favicon": "./assets/images/favicon.png"
     },
     "updates": {
-      "url": "https://u.expo.dev/7cf03a31-fd7a-484c-8e03-7bd754ffd190",
-      "enabled": true,
+      "enabled": false,
       "fallbackToCacheTimeout": 0,
-      "checkAutomatically": "ON_LOAD"
+      "checkAutomatically": "NEVER"
     },
-    "runtimeVersion": "1.1.0",
+    "runtimeVersion": "1.1.1",
     "extra": {
       "eas": {
         "projectId": "7cf03a31-fd7a-484c-8e03-7bd754ffd190"
